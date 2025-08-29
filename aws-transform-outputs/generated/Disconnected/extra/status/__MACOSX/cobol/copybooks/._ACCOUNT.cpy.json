@@ -1,0 +1,15 @@
+{
+  "name": "._ACCOUNT.cpy",
+  "relPath": "__MACOSX/cobol/copybooks/._ACCOUNT.cpy",
+  "nbLines": 1,
+  "language": "FRAGMENT",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "status": "IGNORED",
+    "outputs": [],
+    "tags": [
+      "FRAGMENT"
+    ]
+  }
+}

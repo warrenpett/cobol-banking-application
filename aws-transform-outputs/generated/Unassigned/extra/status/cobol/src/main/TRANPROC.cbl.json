@@ -1,0 +1,105 @@
+{
+  "name": "TRANPROC.cbl",
+  "relPath": "cobol/src/main/TRANPROC.cbl",
+  "nbLines": 670,
+  "language": "COBOL",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [
+      {
+        "parsingRule": "move",
+        "lineNumber": 643,
+        "errorID": "BAERR-4010-3357649",
+        "severity": "Fatal",
+        "type": "Parsing error",
+        "subType": "",
+        "summary": "COBOL parsing error: (offending symbol is \"CURRENT-TIME\":ID)",
+        "message": [
+          "COBOL parsing error: (offending symbol is \"CURRENT-TIME\":ID)"
+        ],
+        "badLines": [
+          {
+            "lineNumber": "641",
+            "lineContent": "       GET-CURRENT-DATE-TIME.                                           ",
+            "isMainBadLine": false
+          },
+          {
+            "lineNumber": "642",
+            "lineContent": "           MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-DATE                ",
+            "isMainBadLine": false
+          },
+          {
+            "lineNumber": "643",
+            "lineContent": "           MOVE FUNCTION CURRENT-TIME TO WS-CURRENT-TIME.               ",
+            "isMainBadLine": true
+          },
+          {
+            "lineNumber": "644",
+            "lineContent": "                                                                        ",
+            "isMainBadLine": false
+          },
+          {
+            "lineNumber": "645",
+            "lineContent": "       OPEN-FILES.                                                      ",
+            "isMainBadLine": false
+          }
+        ],
+        "errorCause": [
+          "missing OPEN_BRA at 'CURRENT-TIME'"
+        ]
+      },
+      {
+        "parsingRule": "move",
+        "lineNumber": 643,
+        "errorID": "BAERR-4010-3357649",
+        "severity": "Fatal",
+        "type": "Parsing error",
+        "subType": "",
+        "summary": "COBOL parsing error: (offending symbol is \"TO\":TO)",
+        "message": [
+          "COBOL parsing error: (offending symbol is \"TO\":TO)"
+        ],
+        "badLines": [
+          {
+            "lineNumber": "641",
+            "lineContent": "       GET-CURRENT-DATE-TIME.                                           ",
+            "isMainBadLine": false
+          },
+          {
+            "lineNumber": "642",
+            "lineContent": "           MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-DATE                ",
+            "isMainBadLine": false
+          },
+          {
+            "lineNumber": "643",
+            "lineContent": "           MOVE FUNCTION CURRENT-TIME TO WS-CURRENT-TIME.               ",
+            "isMainBadLine": true
+          },
+          {
+            "lineNumber": "644",
+            "lineContent": "                                                                        ",
+            "isMainBadLine": false
+          },
+          {
+            "lineNumber": "645",
+            "lineContent": "       OPEN-FILES.                                                      ",
+            "isMainBadLine": false
+          }
+        ],
+        "errorCause": [
+          "missing CLOSE_BRA at 'TO'"
+        ]
+      }
+    ],
+    "startDate": "2025-08-26 19:52:12.812",
+    "endDate": "2025-08-26 19:52:14.995",
+    "status": "ERROR",
+    "outputs": [
+      "cobol/dsl/cobol/src/main/TRANPROC.cbl.prepro"
+    ],
+    "tags": [
+      "NO_DS",
+      "NO_STM"
+    ]
+  }
+}

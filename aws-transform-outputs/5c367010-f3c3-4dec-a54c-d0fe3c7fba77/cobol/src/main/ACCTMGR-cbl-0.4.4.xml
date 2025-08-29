@@ -1,0 +1,894 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Documentation>
+
+
+<HighLevelOverviewOfThisProgram>
+
+<ProgramName>
+<![CDATA[
+ACCTMGR
+]]>
+</ProgramName>
+
+<MainPurpose>
+<![CDATA[
+The ACCTMGR program is a customer account management system that provides comprehensive functionality for handling banking account operations. It enables users to create new customer accounts, update existing account information, delete accounts, and query account details through an interactive menu-driven interface.
+]]>
+</MainPurpose>
+
+<BusinessContext>
+<![CDATA[
+This program operates within the banking and financial services domain as part of a COBOL Banking System. It serves as a core component for account management operations, allowing bank personnel to maintain customer account records and perform essential account administration tasks. The program supports the day-to-day banking operations by providing a centralized system for managing customer account lifecycle from creation to deletion.
+]]>
+</BusinessContext>
+
+<KeyFeatures>
+<![CDATA[
+1. Interactive Menu System: Provides a user-friendly menu interface with options for Create, Update, Delete, Query, and Exit operations
+2. Account Creation: Allows creation of new customer accounts with validation against existing customer records
+3. Account Updates: Enables modification of existing account information with validation checks
+4. Account Deletion: Provides secure account deletion functionality with confirmation prompts
+5. Account Query: Offers comprehensive account information retrieval and display capabilities
+6. Customer Validation: Validates customer existence before allowing account operations
+7. Account Validation: Verifies account existence for update, delete, and query operations
+8. File Management: Handles sequential file operations for both customer and account data files
+]]>
+</KeyFeatures>
+
+<InputOutput>
+<![CDATA[
+Input Tables:
+N/A
+
+Output Tables:
+N/A
+
+Input Files:
+1. CUSTOMER-FILE: Contains customer master data including customer ID, name, address, phone, and status information used for validating customer existence before account operations
+2. ACCOUNT-FILE: Contains account records with account number, customer ID, account name, type, balance, status, and open date information used for account validation and data retrieval operations
+
+Output Files:
+N/A
+
+Miscellaneous Input:
+1. User Menu Selections: Interactive user input for selecting operations (Create, Update, Delete, Query, Exit) to control program flow
+2. Customer ID Input: User-provided customer identification for account creation and validation purposes
+3. Account Details Input: User-entered account information including account number, name, type, and initial balance for account creation and updates
+4. Confirmation Input: User confirmation responses for account deletion operations to ensure data integrity
+
+Miscellaneous Output:
+1. Menu Displays: Interactive menu options and prompts displayed to guide user through available operations
+2. Status Messages: Success and error messages displayed to inform users of operation results and validation outcomes
+3. Account Information Display: Formatted account details shown during query operations including account number, customer ID, name, type, and balance
+4. Summary Reports: Program completion summary showing total accounts processed and return codes
+]]>
+</InputOutput>
+
+<Integration>
+<![CDATA[
+The program integrates with an external Python script (update_account.py) through system calls to perform actual account update operations on the data files. No other external systems are integrated with this program.
+]]>
+</Integration>
+
+
+
+</HighLevelOverviewOfThisProgram>
+
+
+
+<OverallProgramLogicAndFlow>
+
+<FlowchartRepresentation>
+<![CDATA[
+digraph G {
+    node [shape=oval, style=filled, fillcolor=lightgray];
+    
+    "PROCEDURE DIVISION" [label="PROCEDURE DIVISION\nProgram entry point"];
+    "MAIN-LOGIC" [label="MAIN-LOGIC\nMain program control flow"];
+    "INITIALIZATION" [label="INITIALIZATION\nOpen files and initialize variables"];
+    "MAIN-MENU" [label="MAIN-MENU\nDisplay menu and process user actions"];
+    "CREATE-ACCOUNT" [label="CREATE-ACCOUNT\nCreate new customer account"];
+    "UPDATE-ACCOUNT" [label="UPDATE-ACCOUNT\nUpdate existing account information"];
+    "DELETE-ACCOUNT" [label="DELETE-ACCOUNT\nDelete customer account"];
+    "QUERY-ACCOUNT" [label="QUERY-ACCOUNT\nQuery and display account information"];
+    "VALIDATE-CUSTOMER" [label="VALIDATE-CUSTOMER\nValidate customer exists in file"];
+    "VALIDATE-ACCOUNT" [label="VALIDATE-ACCOUNT\nValidate account exists in file"];
+    "ACTUAL-UPDATE" [label="ACTUAL-UPDATE\nPerform actual account update via Python script"];
+    "CLEANUP" [label="CLEANUP\nClose files and display completion message"];
+    "END" [label="END\nProgram termination"];
+    
+    "PROCEDURE DIVISION" -> "MAIN-LOGIC";
+    "MAIN-LOGIC" -> "INITIALIZATION";
+    "INITIALIZATION" -> "MAIN-MENU" [label="if files open successfully"];
+    "INITIALIZATION" -> "END" [label="if file open error"];
+    "MAIN-MENU" -> "CREATE-ACCOUNT" [label="if IN-ACTION = 'C'"];
+    "MAIN-MENU" -> "UPDATE-ACCOUNT" [label="if IN-ACTION = 'U'"];
+    "MAIN-MENU" -> "DELETE-ACCOUNT" [label="if IN-ACTION = 'D'"];
+    "MAIN-MENU" -> "QUERY-ACCOUNT" [label="if IN-ACTION = 'Q'"];
+    "MAIN-MENU" -> "CLEANUP" [label="if IN-ACTION = 'X'"];
+    "MAIN-MENU" -> "MAIN-MENU" [label="if invalid action or continue loop"];
+    "CREATE-ACCOUNT" -> "VALIDATE-CUSTOMER";
+    "CREATE-ACCOUNT" -> "MAIN-MENU" [label="if customer not found"];
+    "VALIDATE-CUSTOMER" -> "CREATE-ACCOUNT";
+    "UPDATE-ACCOUNT" -> "VALIDATE-ACCOUNT";
+    "UPDATE-ACCOUNT" -> "MAIN-MENU" [label="if account not found"];
+    "VALIDATE-ACCOUNT" -> "UPDATE-ACCOUNT";
+    "UPDATE-ACCOUNT" -> "ACTUAL-UPDATE" [label="if account found"];
+    "ACTUAL-UPDATE" -> "UPDATE-ACCOUNT";
+    "DELETE-ACCOUNT" -> "VALIDATE-ACCOUNT";
+    "DELETE-ACCOUNT" -> "MAIN-MENU" [label="if account not found or deletion cancelled"];
+    "QUERY-ACCOUNT" -> "VALIDATE-ACCOUNT";
+    "QUERY-ACCOUNT" -> "MAIN-MENU" [label="if account not found"];
+    "CREATE-ACCOUNT" -> "MAIN-MENU" [label="after account creation"];
+    "UPDATE-ACCOUNT" -> "MAIN-MENU" [label="after update completion"];
+    "DELETE-ACCOUNT" -> "MAIN-MENU" [label="after deletion completion"];
+    "QUERY-ACCOUNT" -> "MAIN-MENU" [label="after query completion"];
+    "CLEANUP" -> "END";
+}
+]]>
+</FlowchartRepresentation>
+
+
+
+<ProgramStructureAndModules>
+    <MajorFunctionality>
+        <![CDATA[
+        The ACCTMGR.cbl program contains eight major modules within the PROCEDURE DIVISION, all of which are paragraphs (no SECTION keyword is present):
+
+        1. MAIN-LOGIC (paragraph): Serves as the main entry point that orchestrates the program execution by performing initialization, displaying the main menu, cleaning up resources, and terminating the program with STOP RUN.
+
+        2. INITIALIZATION (paragraph): Opens the CUSTOMER-FILE and ACCOUNT-FILE for input processing, validates file status codes, and sets the current date. If file opening fails, it displays error messages, sets return code to 16, and terminates execution with STOP RUN.
+
+        3. MAIN-MENU (paragraph): Implements the user interface loop using PERFORM UNTIL to continuously display menu options (Create, Update, Delete, Query, Exit) and uses EVALUATE statement to branch to appropriate processing paragraphs based on user input. The loop continues until user enters 'X' for exit.
+
+        4. CREATE-ACCOUNT (paragraph): Handles new account creation by accepting customer ID, validating customer existence, collecting account details (number, name, type, initial balance), and incrementing the total account counter. Uses conditional logic with IF statements to validate customer before proceeding.
+
+        5. UPDATE-ACCOUNT (paragraph): Manages account modification by accepting account number, validating account existence, collecting new account name, performing the actual update operation, and displaying success or error messages based on return code evaluation.
+
+        6. DELETE-ACCOUNT (paragraph): Processes account deletion by accepting account number, validating account existence, requesting user confirmation, and conditionally deleting the account or cancelling the operation based on user response. Decrements total account counter upon successful deletion.
+
+        7. QUERY-ACCOUNT (paragraph): Retrieves and displays account information by accepting account number, validating account existence, and showing account details including number, customer ID, name, type, and balance.
+
+        8. VALIDATE-CUSTOMER (paragraph): Searches through the customer file sequentially to verify if a given customer ID exists, setting WS-CUSTOMER-FOUND flag accordingly. Closes and reopens the file for sequential processing.
+
+        9. VALIDATE-ACCOUNT (paragraph): Searches through the account file sequentially to locate a specific account number, setting WS-ACCOUNT-FOUND flag and populating input fields with account data when found. Closes and reopens the file for sequential processing.
+
+        10. ACTUAL-UPDATE (paragraph): Constructs a system command string to call an external Python script for updating account information and executes it using CALL 'SYSTEM' statement.
+
+        11. CLEANUP (paragraph): Closes both data files and displays program completion status including total accounts processed and return code.
+        ]]>
+    </MajorFunctionality>
+    <ModulesContributeToProgramObjective>
+        <![CDATA[
+        Each module contributes to the program's core objective of providing comprehensive account management functionality:
+
+        MAIN-LOGIC establishes the program's execution framework by ensuring proper initialization, user interaction, and cleanup, serving as the control hub that coordinates all operations.
+
+        INITIALIZATION ensures system readiness by establishing file access and validating system resources, preventing runtime errors and establishing the foundation for data processing operations.
+
+        MAIN-MENU provides the user interface layer that enables interactive account management by presenting options and routing user requests to appropriate processing modules, implementing the program's primary control flow.
+
+        CREATE-ACCOUNT, UPDATE-ACCOUNT, DELETE-ACCOUNT, and QUERY-ACCOUNT implement the four fundamental CRUD (Create, Read, Update, Delete) operations that constitute the core business functionality for account management, each handling specific user requests with appropriate validation and processing.
+
+        VALIDATE-CUSTOMER and VALIDATE-ACCOUNT provide essential data integrity services by ensuring that operations are performed only on existing, valid records, preventing data corruption and maintaining referential integrity between customer and account entities.
+
+        ACTUAL-UPDATE bridges the COBOL application with external processing capabilities by interfacing with Python scripts, demonstrating hybrid system integration for specialized update operations.
+
+        CLEANUP ensures proper resource management and provides operational feedback by closing files and reporting processing statistics, maintaining system stability and providing audit information.
+        ]]>
+    </ModulesContributeToProgramObjective>
+    <ModuleDependencies>
+        <![CDATA[
+        The program exhibits a hierarchical dependency structure with clear control flow relationships:
+
+        MAIN-LOGIC serves as the root dependency, directly calling INITIALIZATION, MAIN-MENU, and CLEANUP in sequential order, establishing the program's execution lifecycle.
+
+        MAIN-MENU acts as a central dispatcher with dependencies on CREATE-ACCOUNT, UPDATE-ACCOUNT, DELETE-ACCOUNT, and QUERY-ACCOUNT paragraphs through its EVALUATE statement branching logic.
+
+        CREATE-ACCOUNT depends on VALIDATE-CUSTOMER to verify customer existence before allowing account creation, implementing a prerequisite validation pattern.
+
+        UPDATE-ACCOUNT has dependencies on both VALIDATE-ACCOUNT for account existence verification and ACTUAL-UPDATE for performing the modification operation, creating a two-stage processing chain.
+
+        DELETE-ACCOUNT and QUERY-ACCOUNT both depend on VALIDATE-ACCOUNT for account existence verification, sharing common validation logic.
+
+        VALIDATE-CUSTOMER and VALIDATE-ACCOUNT operate independently but both require file access established by INITIALIZATION, creating an implicit dependency on proper system initialization.
+
+        ACTUAL-UPDATE operates as a leaf dependency with no further internal dependencies but relies on external system resources (Python script execution environment).
+
+        CLEANUP operates independently with no dependencies on other program modules but requires that files opened during INITIALIZATION be available for closing operations.
+
+        The dependency chain follows a pattern where user interface modules depend on validation modules, which in turn depend on file access capabilities established during initialization, creating a layered architecture that ensures proper data validation and system resource management throughout the program execution.
+        ]]>
+    </ModuleDependencies>
+</ProgramStructureAndModules>
+
+<ControlFlowAndLogic>
+    <ControlFlowExplanation>
+        <![CDATA[
+        The ACCTMGR program follows a structured control flow with the following sequence:
+
+        1. **Program Entry and Initialization**: The program starts at MAIN-LOGIC paragraph, which performs three sequential operations: INITIALIZATION, MAIN-MENU, and CLEANUP before executing STOP RUN.
+
+        2. **INITIALIZATION Phase**: Opens both CUSTOMER-FILE and ACCOUNT-FILE in INPUT mode. The program checks file status codes and terminates with return code 16 if either file fails to open. If successful, it retrieves the current date using FUNCTION CURRENT-DATE.
+
+        3. **MAIN-MENU Loop**: Contains the primary control loop that continues until IN-ACTION equals 'X'. Within this loop:
+           - Displays menu options to the user
+           - Accepts user input for IN-ACTION
+           - Uses an EVALUATE statement to branch to appropriate processing paragraphs based on user selection
+           - Returns to menu display after each operation completes
+
+        4. **Functional Processing Branches**: Based on user selection, the program branches to one of four main processing paragraphs:
+           - CREATE-ACCOUNT: Collects account information and simulates account creation
+           - UPDATE-ACCOUNT: Validates existing account and performs update via external Python script
+           - DELETE-ACCOUNT: Validates account and performs logical deletion with user confirmation
+           - QUERY-ACCOUNT: Retrieves and displays account information
+
+        5. **Validation Routines**: Two validation paragraphs (VALIDATE-CUSTOMER and VALIDATE-ACCOUNT) are called from multiple processing branches. These routines:
+           - Close and reopen respective files
+           - Perform sequential reads until matching records are found or end-of-file is reached
+           - Set flag variables to indicate whether records were found
+
+        6. **CLEANUP Phase**: Closes both files and displays program completion statistics including total accounts processed and return code.
+
+        The program uses a menu-driven approach with repetitive processing until the user chooses to exit, making it an interactive batch-style application.
+        ]]>
+    </ControlFlowExplanation>
+</ControlFlowAndLogic>
+
+
+<DecisionPointsAndConditionalLogic>
+    <MajorDecisionPoints>
+        <![CDATA[
+        The program contains several major decision points that control program flow:
+
+        1. **File Opening Validation**: Two separate IF statements check CUSTOMER-STATUS and ACCOUNT-STATUS after file opening operations. Each condition determines whether the program continues or terminates.
+
+        2. **Main Menu Selection**: An EVALUATE TRUE statement serves as the primary decision point, branching execution based on IN-ACTION values ('C', 'U', 'D', 'Q', 'X', or OTHER).
+
+        3. **Customer Validation Check**: Within CREATE-ACCOUNT, an IF statement checks WS-CUSTOMER-FOUND flag to determine whether to proceed with account creation or exit the paragraph.
+
+        4. **Account Validation Checks**: Multiple paragraphs (UPDATE-ACCOUNT, DELETE-ACCOUNT, QUERY-ACCOUNT) contain IF statements that check WS-ACCOUNT-FOUND flag to determine processing continuation.
+
+        5. **Update Success Verification**: In UPDATE-ACCOUNT, an IF-ELSE statement checks WS-RETURN-CODE to display appropriate success or error messages.
+
+        6. **Deletion Confirmation**: DELETE-ACCOUNT contains an IF statement that checks user confirmation (IN-ACTION = 'Y' or 'y') before proceeding with account deletion.
+
+        7. **File Processing Loops**: Both VALIDATE-CUSTOMER and VALIDATE-ACCOUNT contain PERFORM UNTIL loops with embedded IF statements for record matching, creating nested conditional logic.
+
+        8. **Record Matching Logic**: Within validation routines, IF statements compare input values with file record fields to determine when matching records are found.
+        ]]>
+    </MajorDecisionPoints>
+    <DecisionPointsConditionsRulesExplain>
+        <![CDATA[
+        The conditions and rules governing each decision point are:
+
+        **File Status Validation Rules**:
+        - Condition: CUSTOMER-STATUS NOT = '00' or ACCOUNT-STATUS NOT = '00'
+        - Rule: Any non-zero file status indicates an error condition
+        - Impact: Program terminates immediately with return code 16 and displays error message
+
+        **Menu Selection Rules**:
+        - Condition: EVALUATE TRUE with WHEN clauses for each IN-ACTION value
+        - Rule: Single character input determines functional branch ('C'=Create, 'U'=Update, 'D'=Delete, 'Q'=Query, 'X'=Exit)
+        - Impact: Directs program flow to appropriate processing paragraph or continues loop for invalid input
+
+        **Customer Existence Validation**:
+        - Condition: WS-CUSTOMER-FOUND = 'N' after VALIDATE-CUSTOMER execution
+        - Rule: Customer must exist in CUSTOMER-FILE before account creation can proceed
+        - Impact: Account creation is aborted and control returns to main menu
+
+        **Account Existence Validation**:
+        - Condition: WS-ACCOUNT-FOUND = 'N' after VALIDATE-ACCOUNT execution
+        - Rule: Account must exist in ACCOUNT-FILE for update, delete, or query operations
+        - Impact: Requested operation is aborted and control returns to main menu
+
+        **Update Operation Success**:
+        - Condition: WS-RETURN-CODE = 0 after ACTUAL-UPDATE execution
+        - Rule: Zero return code indicates successful external script execution
+        - Impact: Determines success or error message display to user
+
+        **Deletion Confirmation**:
+        - Condition: IN-ACTION = 'Y' OR IN-ACTION = 'y'
+        - Rule: User must explicitly confirm deletion with 'Y' or 'y' response
+        - Impact: Confirms deletion and decrements account counter, or cancels operation
+
+        **File Processing Termination**:
+        - Condition: CUSTOMER-STATUS NOT = '00' or ACCOUNT-STATUS NOT = '00' in validation loops
+        - Rule: Non-zero status indicates end-of-file or error condition
+        - Impact: Exits PERFORM UNTIL loop and returns control to calling paragraph
+
+        **Record Matching Logic**:
+        - Condition: CUST-ID = IN-CUSTOMER-ID or ACCT-NUMBER = IN-ACCOUNT-NUMBER
+        - Rule: Exact match required between input field and file record field
+        - Impact: Sets found flag to 'Y', populates working storage fields, and exits search loop
+
+        These decision points create a robust validation framework ensuring data integrity and proper user interaction flow throughout the program execution.
+        ]]>
+    </DecisionPointsConditionsRulesExplain>
+</DecisionPointsAndConditionalLogic>
+
+<DataFlowAndManipulation>
+    <DataFlow>
+        <![CDATA[
+        The ACCTMGR program manages customer account data through sequential file processing with the following data flow:
+
+        Input Data Sources:
+        - CUSTOMER-FILE: Sequential file containing customer records with fields CUST-ID, CUST-NAME, CUST-ADDRESS, CUST-PHONE, and CUST-STATUS
+        - ACCOUNT-FILE: Line sequential file containing account records with fields ACCT-NUMBER, ACCT-CUSTOMER-ID, ACCT-NAME, ACCT-TYPE, ACCT-BALANCE, ACCT-STATUS, and ACCT-OPEN-DATE
+        - User input through ACCEPT statements for menu selections and data entry
+
+        Data Processing Flow:
+        1. Program initialization opens both CUSTOMER-FILE and ACCOUNT-FILE in INPUT mode with file status validation
+        2. Main menu loop accepts user action (C=CREATE, U=UPDATE, D=DELETE, Q=QUERY, X=EXIT)
+        3. For CREATE operations: validates customer existence by reading through CUSTOMER-FILE, then accepts new account details from user input
+        4. For UPDATE operations: validates account existence by reading through ACCOUNT-FILE, accepts new account name, and calls external Python script via SYSTEM call
+        5. For DELETE operations: validates account existence and prompts for confirmation before logical deletion
+        6. For QUERY operations: validates account existence and displays account information from file data
+        7. Validation routines (VALIDATE-CUSTOMER and VALIDATE-ACCOUNT) close and reopen files to perform sequential searches
+        8. Program cleanup closes both files and displays summary statistics
+
+        Data Output:
+        - Screen displays for user interaction and status messages
+        - Updated account information through external Python script execution
+        - File status and operation confirmations displayed to user
+        ]]>
+    </DataFlow>
+    <DataTransformations>
+        <![CDATA[
+        The program performs the following data transformations and manipulations:
+
+        Data Movement and Initialization:
+        - WS-CURRENT-DATE is populated using FUNCTION CURRENT-DATE during initialization
+        - File record areas are cleared using MOVE LOW-VALUES before file operations
+        - Account validation moves file data to working storage input fields: ACCT-CUSTOMER-ID to IN-CUSTOMER-ID, ACCT-NAME to IN-ACCOUNT-NAME, ACCT-TYPE to IN-ACCOUNT-TYPE, and ACCT-BALANCE to IN-ACCOUNT-BALANCE
+
+        Data Validation and Flag Setting:
+        - Customer and account found flags (WS-CUSTOMER-FOUND, WS-ACCOUNT-FOUND) are initialized to 'N' and set to 'Y' when matching records are located
+        - File status codes are checked against '00' for successful operations
+        - Return codes are set to 16 for file open errors and 0 for successful operations
+
+        Arithmetic Operations:
+        - WS-TOTAL-ACCOUNTS counter is incremented by 1 during account creation (ADD 1 TO WS-TOTAL-ACCOUNTS)
+        - WS-TOTAL-ACCOUNTS counter is decremented by 1 during account deletion (SUBTRACT 1 FROM WS-TOTAL-ACCOUNTS)
+
+        String Manipulation:
+        - STRING statement constructs command line for external Python script execution, concatenating 'python3 update_account.py ', account number, and account name with proper delimiters into WS-COMMAND field
+
+        Data Type Considerations:
+        - ACCT-BALANCE is defined as PIC 9(15) in file record but IN-ACCOUNT-BALANCE is PIC 9(12)V99 in working storage, indicating potential precision handling for monetary values
+        - Character data fields maintain consistent lengths between file definitions and working storage areas
+        ]]>
+    </DataTransformations>
+</DataFlowAndManipulation>
+
+
+
+</OverallProgramLogicAndFlow>
+
+
+
+<ProgramLogicAndFunctionality>
+
+<ProgramLogic1>
+     <![CDATA[
+     This rule establishes a critical system integrity control that governs program execution based on file accessibility status. When the account management system initializes, it must successfully open both the customer data file and the account data file before proceeding with any business operations. The rule dictates that if either file cannot be opened properly, the system must immediately halt all processing and return a standardized error code of 16 to indicate a file access failure. This prevents the program from attempting to perform account management functions with incomplete or inaccessible data sources, which could lead to data corruption or inconsistent business operations. Conversely, when both files open successfully, the rule maintains a success status code of 0, allowing normal account creation, updates, deletions, and queries to proceed. This rule serves as a fundamental data integrity safeguard that ensures the banking system only operates when all required data sources are available and accessible, providing reliable error reporting to external systems or operators who need to understand whether account management operations completed successfully or failed due to data access issues.
+     ]]>
+</ProgramLogic1>
+
+<ProgramLogic2>
+     <![CDATA[
+     This rule maintains an accurate count of the total number of accounts in the banking system through real-time tracking of account creation and deletion activities. When a new account is successfully created after customer validation, the system automatically increases the account counter by one to reflect the addition. Conversely, when an account deletion is confirmed by the user, the system decreases the counter by one to account for the removal. This rule ensures that the organization has immediate visibility into the current account inventory without requiring a full database scan or separate counting process. The rule operates as a running tally throughout the program session and provides the final count upon program completion, enabling management to monitor account portfolio size and track net account growth or reduction during system operations.
+     ]]>
+</ProgramLogic2>
+
+<ProgramLogic3>
+     <![CDATA[
+     This rule implements a mandatory existence validation control that ensures all banking operations can only be performed on valid, pre-existing entities within the system. The rule operates through two distinct validation mechanisms that serve as gatekeepers for different types of operations.
+
+For customer-related operations, specifically account creation, the rule requires that any customer referenced in the transaction must already exist as a valid record in the customer database. The system performs a comprehensive search through all customer records to verify the provided customer identifier matches an existing customer entry. If no matching customer is found, the rule prevents the account creation operation from proceeding and notifies the user that the customer does not exist.
+
+For account-related operations including updates, deletions, and queries, the rule mandates that the specified account must exist in the account database before any operation can be executed. The system conducts a sequential search through all account records to locate the specified account number. When a matching account is found, the rule not only confirms the account's existence but also retrieves and populates the associated account details for use in subsequent processing. If the account cannot be located, the rule blocks the requested operation and informs the user that the account was not found.
+
+This rule serves as a fundamental data integrity control that prevents orphaned records, invalid references, and operations on non-existent entities. It ensures that the banking system maintains referential consistency by requiring valid customer existence before account creation and valid account existence before any account modifications or inquiries. The rule effectively implements a prerequisite validation pattern that protects against data corruption and maintains the logical relationships between customers and their associated accounts.
+     ]]>
+</ProgramLogic3>
+
+<ProgramLogic4>
+     <![CDATA[
+     This rule governs the automated processing of account updates through external system integration. When an account update operation is validated and approved, the system automatically constructs a command string that delegates the actual database modification to an external Python script. The rule ensures that account updates are not performed directly within the COBOL program, but instead are handed off to a specialized external processing system. The command string is built by concatenating the Python interpreter call with the update script name and the relevant account parameters including the account number and new account name. This approach maintains a clear separation between the business logic validation performed in COBOL and the technical database operations handled by the external Python system. The rule effectively creates a bridge between the legacy COBOL application and modern scripting capabilities, allowing the system to leverage external tools for complex data persistence operations while maintaining the core business logic within the established COBOL framework.
+     ]]>
+</ProgramLogic4>
+
+
+
+</ProgramLogicAndFunctionality>
+
+
+
+<TheDataFlowAndDataDependencies>
+
+<DataFlow>
+<![CDATA[
+1. User Input Flow:
+   - User enters action code (C/U/D/Q/X) via ACCEPT IN-ACTION
+   - Based on action, user provides additional inputs:
+     * CREATE: IN-CUSTOMER-ID, IN-ACCOUNT-NUMBER, IN-ACCOUNT-NAME, IN-ACCOUNT-TYPE, IN-ACCOUNT-BALANCE
+     * UPDATE: IN-ACCOUNT-NUMBER, IN-ACCOUNT-NAME
+     * DELETE: IN-ACCOUNT-NUMBER, confirmation (Y/N)
+     * QUERY: IN-ACCOUNT-NUMBER
+
+2. File Input Flow:
+   - CUSTOMER-FILE reads into CUSTOMER-RECORD containing CUST-ID, CUST-NAME, CUST-ADDRESS, CUST-PHONE, CUST-STATUS
+   - ACCOUNT-FILE reads into ACCOUNT-RECORD containing ACCT-NUMBER, ACCT-CUSTOMER-ID, ACCT-NAME, ACCT-TYPE, ACCT-BALANCE, ACCT-STATUS, ACCT-OPEN-DATE
+
+3. Data Validation Flow:
+   - VALIDATE-CUSTOMER: Searches CUSTOMER-FILE for matching CUST-ID against IN-CUSTOMER-ID, sets WS-CUSTOMER-FOUND flag
+   - VALIDATE-ACCOUNT: Searches ACCOUNT-FILE for matching ACCT-NUMBER against IN-ACCOUNT-NUMBER, sets WS-ACCOUNT-FOUND flag and populates input fields with found data
+
+4. Data Transformation Flow:
+   - When account found in VALIDATE-ACCOUNT:
+     * ACCT-CUSTOMER-ID → IN-CUSTOMER-ID
+     * ACCT-NAME → IN-ACCOUNT-NAME
+     * ACCT-TYPE → IN-ACCOUNT-TYPE
+     * ACCT-BALANCE → IN-ACCOUNT-BALANCE
+
+5. External System Integration Flow:
+   - ACTUAL-UPDATE constructs WS-COMMAND string containing Python script call with account data
+   - Command executed via CALL 'SYSTEM' to update external account file
+
+6. Output Flow:
+   - Status messages displayed to user via DISPLAY statements
+   - Account information displayed in QUERY-ACCOUNT
+   - Final statistics (WS-TOTAL-ACCOUNTS, WS-RETURN-CODE) displayed in CLEANUP
+]]>
+</DataFlow>
+
+<DataDependency>
+<![CDATA[
+1. Customer-Account Relationship Dependency:
+   - Account creation requires valid customer existence (VALIDATE-CUSTOMER must set WS-CUSTOMER-FOUND = 'Y')
+   - IN-CUSTOMER-ID must match existing CUST-ID in CUSTOMER-FILE before account operations proceed
+
+2. Account Validation Dependencies:
+   - UPDATE, DELETE, and QUERY operations depend on account existence validation
+   - WS-ACCOUNT-FOUND flag determines if operations can proceed
+   - Account data retrieval depends on successful ACCT-NUMBER match
+
+3. File Status Dependencies:
+   - Program execution depends on successful file opening (CUSTOMER-STATUS and ACCOUNT-STATUS = '00')
+   - File operations depend on proper file status checking throughout validation routines
+   - WS-RETURN-CODE dependency on file operation success/failure
+
+4. Sequential Processing Dependencies:
+   - File validation routines require file closure and reopening for sequential search
+   - VALIDATE-CUSTOMER and VALIDATE-ACCOUNT depend on sequential file reading until match found or end-of-file
+
+5. Counter Dependencies:
+   - WS-TOTAL-ACCOUNTS incremented on successful account creation
+   - WS-TOTAL-ACCOUNTS decremented on successful account deletion
+   - Final count display depends on accumulated transaction results
+
+6. External System Dependencies:
+   - ACTUAL-UPDATE depends on external Python script availability
+   - Update operation success depends on external system response
+   - WS-COMMAND construction depends on proper string concatenation of account data
+
+7. Date Dependencies:
+   - WS-CURRENT-DATE populated from FUNCTION CURRENT-DATE during initialization
+   - System date availability required for program operation tracking
+
+8. Menu Flow Dependencies:
+   - Main menu loop depends on IN-ACTION not equal to 'X'
+   - Each operation's execution depends on specific IN-ACTION values (C/U/D/Q)
+   - Operation flow control depends on EVALUATE statement logic
+]]>
+</DataDependency>
+
+
+
+</TheDataFlowAndDataDependencies>
+
+
+
+<DatabaseInformation>
+
+<DatabaseOverview>
+<![CDATA[
+N/A
+
+This COBOL program does not interact with any database tables. The program operates exclusively with sequential files (CUSTOMER-FILE and ACCOUNT-FILE) stored as flat files in the file system. No database management system (DBMS) connections, SQL operations, or database tables are utilized in this program.
+]]>
+</DatabaseOverview>
+
+
+<DatabaseSchema>
+<![CDATA[
+N/A
+]]>
+</DatabaseSchema>
+
+
+<SQLQueriesAndCommands>
+<![CDATA[
+N/A
+
+This COBOL program does not contain any SQL statements, cursors, commands, or transaction logic. The program operates exclusively with sequential file processing using standard COBOL file I/O operations (OPEN, READ, CLOSE) on flat files (CUSTOMER.DAT and ACCOUNT.DAT). No database tables are accessed or manipulated through SQL operations.
+]]>
+</SQLQueriesAndCommands>
+
+<DataFlow>
+<![CDATA[
+N/A
+
+This COBOL program does not interact with database tables. The data flow is entirely file-based, involving sequential processing of flat files (CUSTOMER-FILE and ACCOUNT-FILE). No database retrieval, updates, inserts, deletions, batch processes, or real-time database interactions occur in this program.
+]]>
+</DataFlow>
+
+
+
+
+
+</DatabaseInformation>
+
+
+
+<ErrorAndAbendHandling>
+
+<OverallStrategy>
+<![CDATA[
+The ACCTMGR.cbl program implements a basic error handling strategy focused on file operation validation and user input validation. The overall approach includes:
+
+1. File Status Checking: The program checks file status codes after opening files to ensure successful file access operations
+2. Immediate Termination on Critical Errors: When critical file opening errors occur, the program sets a return code and terminates execution using STOP RUN
+3. Validation-Based Error Prevention: The program validates customer and account existence before performing operations to prevent data integrity issues
+4. User Input Validation: Invalid menu selections are handled with error messages and retry prompts
+5. Confirmation Dialogs: For destructive operations like account deletion, the program implements confirmation prompts to prevent accidental data loss
+]]>
+</OverallStrategy>
+
+<CommonErrorConditions>
+<![CDATA[
+The program is designed to handle the following common error conditions:
+
+1. File Access Errors: Failure to open CUSTOMER-FILE or ACCOUNT-FILE, indicated by file status codes other than '00'
+2. Data Validation Errors: Customer not found during account creation operations
+3. Record Not Found Errors: Account not found during update, delete, or query operations
+4. User Input Errors: Invalid menu action selections that don't match the predefined options (C, U, D, Q, X)
+5. File Read Errors: End-of-file conditions during customer and account validation processes
+6. Operational Confirmation Errors: User cancellation of delete operations through confirmation prompts
+]]>
+</CommonErrorConditions>
+
+<ErrorLoggingMechanisms>
+<![CDATA[
+The program implements minimal error logging mechanisms:
+
+1. Return Code Setting: The program uses WS-RETURN-CODE variable to track error states, setting it to 16 for file opening failures
+2. No Formal Error Logging: The program does not implement formal error logging to files or databases
+3. Status Code Tracking: File status codes (CUSTOMER-STATUS and ACCOUNT-STATUS) are used to detect and track file operation errors
+4. Memory-Based Error Tracking: Error conditions are tracked in working storage variables but not persisted to external logging systems
+]]>
+</ErrorLoggingMechanisms>
+
+<UserNotificationsAndInterfaceHandling>
+<![CDATA[
+The program communicates errors to users through the following mechanisms:
+
+1. Console Error Messages: Direct DISPLAY statements show specific error messages for file opening failures, including the file status code
+2. User-Friendly Error Messages: Clear messages like "CUSTOMER NOT FOUND" and "ACCOUNT NOT FOUND" inform users of validation failures
+3. Invalid Input Handling: "INVALID ACTION, PLEASE TRY AGAIN" message prompts users to retry when invalid menu options are selected
+4. Operation Status Messages: Success and failure messages for update operations inform users of the outcome
+5. Confirmation Messages: Delete operation confirmations and cancellation messages provide clear feedback on user actions
+6. Program Completion Summary: Final display of total accounts and return code provides operational summary information
+]]>
+</UserNotificationsAndInterfaceHandling>
+
+
+
+</ErrorAndAbendHandling>
+
+
+
+<TheInputAndOutputProcessing>
+
+<InputRequirements>
+    <InputDataTypeAndSignificance>
+        <![CDATA[
+        The program accepts several types of input data:
+
+        1. User Action Selection (IN-ACTION): Single character input (PIC X(01)) that determines the operation to perform:
+           - 'C' for Create Account
+           - 'U' for Update Account  
+           - 'D' for Delete Account
+           - 'Q' for Query Account
+           - 'X' for Exit
+           This input drives the main program flow and determines which business function to execute.
+
+        2. Customer ID (IN-CUSTOMER-ID): 10-character alphanumeric field (PIC X(10)) used to identify customers in the system. This links accounts to specific customers and is required for account creation validation.
+
+        3. Account Number (IN-ACCOUNT-NUMBER): 16-character alphanumeric field (PIC X(16)) that uniquely identifies accounts in the system. Used for account lookup, update, delete, and query operations.
+
+        4. Account Name (IN-ACCOUNT-NAME): 40-character alphanumeric field (PIC X(40)) containing the descriptive name for the account.
+
+        5. Account Type (IN-ACCOUNT-TYPE): 2-character code (PIC X(02)) specifying account type:
+           - 'CH' for Checking accounts
+           - 'SV' for Savings accounts
+
+        6. Account Balance (IN-ACCOUNT-BALANCE): Numeric field (PIC 9(12)V99) representing monetary amounts with two decimal places for cents, supporting balances up to 999,999,999,999.99.
+
+        7. File Input Data:
+           - CUSTOMER-FILE: Sequential file containing customer records with customer ID, name, address, phone, and status
+           - ACCOUNT-FILE: Line sequential file containing account records with account number, customer ID, account name, type, balance, status, and open date
+        ]]>
+    </InputDataTypeAndSignificance>
+    
+</InputRequirements>
+
+<OutputSpecifications>
+    <OutputPurposeAndDownstreamUsage>
+        <![CDATA[
+        The program generates several types of output for user interaction and system feedback:
+
+        1. Menu Display Output: Interactive menu prompts guide users through available operations (CREATE, UPDATE, DELETE, QUERY, EXIT). Used for user navigation and system interaction.
+
+        2. Input Prompt Messages: Specific prompts request user input for each required field (Customer ID, Account Number, Account Name, Account Type, Initial Balance). These guide users through data entry processes.
+
+        3. Confirmation and Status Messages:
+           - Success messages confirm completed operations ("ACCOUNT CREATED SUCCESSFULLY", "ACCOUNT UPDATED SUCCESSFULLY", "ACCOUNT DELETED SUCCESSFULLY")
+           - Error messages indicate validation failures ("CUSTOMER NOT FOUND", "ACCOUNT NOT FOUND")
+           - Cancellation messages confirm user-initiated cancellations ("ACCOUNT DELETION CANCELLED")
+
+        4. Account Information Display: Query operations display formatted account details including account number, customer ID, account name, account type, and balance. Used for account verification and information retrieval.
+
+        5. System Status Output: Program completion summary showing total accounts processed and return code. Used for operational monitoring and audit purposes.
+
+        6. Error Notifications: File operation errors and system-level error messages with specific error codes. Used for troubleshooting and system administration.
+
+        7. External System Integration: Calls external Python script (update_account.py) for actual account updates, demonstrating integration with external processing systems.
+        ]]>
+    </OutputPurposeAndDownstreamUsage>
+    <OutputFormatAndStructure>
+        <FormattingRules>
+            <![CDATA[
+            The program follows specific formatting standards for output display:
+
+            1. Menu Format: Uses single-line format with options separated by commas and equals signs for clarity:
+               "SELECT ACTION:"
+               "C=CREATE, U=UPDATE, D=DELETE, Q=QUERY, X=EXIT"
+
+            2. Prompt Format: Uses descriptive labels followed by colon and space:
+               "ENTER CUSTOMER ID: "
+               "ENTER ACCOUNT NUMBER: "
+
+            3. Status Message Format: Uses uppercase text for consistency and visibility:
+               "ACCOUNT CREATED SUCCESSFULLY"
+               "CUSTOMER NOT FOUND"
+
+            4. Account Information Format: Uses structured display with labels and values:
+               "ACCOUNT INFORMATION:"
+               "  ACCOUNT NUMBER: [value]"
+               "  CUSTOMER ID: [value]"
+               Uses two-space indentation for hierarchical information display.
+
+            5. Error Message Format: Includes descriptive text with error codes:
+               "ERROR OPENING CUSTOMER FILE: [status-code]"
+
+            6. Summary Format: Uses labeled output for final statistics:
+               "TOTAL ACCOUNTS: [count]"
+               "RETURN CODE: [code]"
+
+            7. External Command Format: Constructs shell commands with proper quoting and parameter separation for Python script execution.
+            ]]>
+        </FormattingRules>
+        <Structure>
+            <![CDATA[
+            Output structures are organized as follows:
+
+            1. Interactive Menu Structure:
+               - Header line with action prompt
+               - Single line with comma-separated options
+               - Input acceptance line
+
+            2. Account Query Display Structure:
+               - Header: "ACCOUNT INFORMATION:"
+               - Indented field list with labels and values
+               - Each field on separate line with consistent spacing
+
+            3. File Record Structures:
+               - CUSTOMER-RECORD: Fixed-length sequential format
+                 * CUST-ID: 10 characters
+                 * CUST-NAME: 50 characters  
+                 * CUST-ADDRESS: 100 characters
+                 * CUST-PHONE: 15 characters
+                 * CUST-STATUS: 1 character
+               
+               - ACCOUNT-RECORD: Line sequential format
+                 * ACCT-NUMBER: 16 characters
+                 * ACCT-CUSTOMER-ID: 10 characters
+                 * ACCT-NAME: 40 characters
+                 * ACCT-TYPE: 2 characters
+                 * ACCT-BALANCE: 15 digits (numeric)
+                 * ACCT-STATUS: 1 character
+                 * ACCT-OPEN-DATE: 8 characters
+
+            4. Command String Structure: Constructed command for external Python script with space-delimited parameters and quoted string values.
+
+            5. Program Termination Structure: Sequential display of completion message, statistics, and return code on separate lines.
+            ]]>
+        </Structure>
+    </OutputFormatAndStructure>
+</OutputSpecifications>
+
+<ErrorHandling>
+    <InputDataErrorsHandling>
+        <![CDATA[
+        The program implements several error handling mechanisms for input data issues:
+
+        1. Invalid Action Code Handling:
+           - Detects invalid menu selections using EVALUATE with WHEN OTHER clause
+           - Displays "INVALID ACTION, PLEASE TRY AGAIN" message
+           - Returns to menu prompt allowing user to retry
+           - Does not terminate program, maintains user session
+
+        2. Customer Validation Errors:
+           - When customer ID not found in CUSTOMER-FILE, sets WS-CUSTOMER-FOUND to 'N'
+           - Displays "CUSTOMER NOT FOUND" message
+           - Uses EXIT PARAGRAPH to terminate current operation cleanly
+           - Returns to main menu for next operation
+
+        3. Account Validation Errors:
+           - When account number not found in ACCOUNT-FILE, sets WS-ACCOUNT-FOUND to 'N'  
+           - Displays "ACCOUNT NOT FOUND" message for update, delete, and query operations
+           - Uses EXIT PARAGRAPH to abort current operation
+           - Maintains program flow to main menu
+
+        4. File Access Error Handling:
+           - Monitors CUSTOMER-STATUS and ACCOUNT-STATUS for file operation success
+           - Terminates program immediately with STOP RUN if file open fails
+           - Sets WS-RETURN-CODE to 16 for system-level error indication
+           - Displays specific error messages identifying failed file and status code
+
+        5. User Confirmation Handling:
+           - For delete operations, validates confirmation input ('Y' or 'y')
+           - Provides cancellation option with "ACCOUNT DELETION CANCELLED" message
+           - Prevents accidental deletions through explicit confirmation requirement
+
+        Note: The program lacks validation for numeric input format errors and does not handle file read errors during validation processes.
+        ]]>
+    </InputDataErrorsHandling>
+    <OutputErrorsHandling>
+        <![CDATA[
+        The program addresses output generation issues through several mechanisms:
+
+        1. File Operation Error Handling:
+           - Monitors file status codes during OPEN, READ, and CLOSE operations
+           - Displays specific error messages with file names and status codes
+           - Sets return codes for downstream system monitoring
+           - Terminates program execution when critical file operations fail
+
+        2. External System Integration Error Handling:
+           - ACTUAL-UPDATE paragraph calls external Python script via SYSTEM call
+           - Sets WS-RETURN-CODE to 0 after external call (assumes success)
+           - Displays status messages based on return code evaluation
+           - Shows "ERROR UPDATING ACCOUNT" if return code indicates failure
+           - Shows "ACCOUNT UPDATED SUCCESSFULLY" for successful operations
+
+        3. Display Output Error Handling:
+           - Uses consistent message formatting to ensure readable output
+           - Provides clear success/failure indicators for all operations
+           - Maintains program flow even when individual operations fail
+           - Returns to main menu after error conditions for continued operation
+
+        4. Program Termination Error Handling:
+           - CLEANUP paragraph ensures proper file closure
+           - Displays completion status and statistics regardless of errors
+           - Shows final return code for system monitoring
+           - Provides audit trail of total accounts processed
+
+        5. Resource Management:
+           - Closes files in CLEANUP paragraph even if errors occurred
+           - Prevents resource leaks through structured cleanup procedures
+           - Maintains file integrity through proper open/close sequences during validation
+
+        Note: The program does not implement comprehensive error handling for the external Python script execution and assumes successful completion of system calls.
+        ]]>
+    </OutputErrorsHandling>
+</ErrorHandling>
+
+
+
+
+
+</TheInputAndOutputProcessing>
+
+
+
+<IntegrationInformation>
+
+<IntegrationOverview>
+    <![CDATA[
+    After analyzing the ACCTMGR.cbl program, no CICS, IMS transaction system, MQ, or third-party integrations were found. The program operates as a standalone COBOL application that handles account management functions through sequential file processing and user interaction via terminal displays and accepts. The only external interaction identified is a system call to a Python script for account updates, which represents a simple command execution rather than a formal integration system.
+    ]]>
+    <PurposeOfIntegration>
+        <![CDATA[
+        N/A
+        ]]>
+    </PurposeOfIntegration>
+    <IntegrationInteractions>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationInteractions>
+</IntegrationOverview>
+
+<IntegrationType>
+    <![CDATA[
+    N/A
+    ]]>
+</IntegrationType>
+
+<InteractedExternalSystems>
+    <![CDATA[
+    N/A
+    ]]>
+</InteractedExternalSystems>
+
+<ExternalSystemIntegration>
+    <SystemType>
+        <![CDATA[
+        N/A
+        ]]>
+    </SystemType>
+    <TechStack>
+        <![CDATA[
+        N/A
+        ]]>
+    </TechStack>
+    <IntegrationRoleOfExternalSystem>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationRoleOfExternalSystem>
+</ExternalSystemIntegration>
+
+<ExternalSystemDataFlow>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemDataFlow>
+
+<ExternalSystemInterface>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemInterface>
+
+
+
+</IntegrationInformation>
+
+
+
+<ScreenDocumentation>
+
+This program does not have any screen.
+
+</ScreenDocumentation>
+
+
+
+<ProgramsCalled>
+
+<ApplicationPrograms>
+N/A
+</ApplicationPrograms>
+<SystemPrograms>
+SYSTEM
+</SystemPrograms>
+<MissingPrograms>
+N/A
+</MissingPrograms>
+
+</ProgramsCalled>
+
+</Documentation>

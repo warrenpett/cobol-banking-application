@@ -1,0 +1,1139 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Documentation>
+
+
+<HighLevelOverviewOfThisProgram>
+
+<ProgramName>
+<![CDATA[
+REPORTGEN
+]]>
+</ProgramName>
+
+<MainPurpose>
+<![CDATA[
+The REPORTGEN program is a comprehensive banking report generation system that produces various types of banking reports including account summaries, transaction reports, and customer reports. It processes banking data from multiple indexed files to create formatted reports with sorting, grouping, and statistical calculations for management and operational purposes.
+]]>
+</MainPurpose>
+
+<BusinessContext>
+<![CDATA[
+This program operates within a banking system environment and serves the reporting and business intelligence needs of financial institutions. It supports management decision-making, regulatory compliance, and operational oversight by providing detailed insights into customer accounts, transaction activities, and overall banking operations. The program is part of the core banking infrastructure that enables banks to monitor their business performance and maintain comprehensive records of their banking activities.
+]]>
+</BusinessContext>
+
+<KeyFeatures>
+<![CDATA[
+1. Interactive Report Selection: Provides a menu-driven interface allowing users to select from three different report types (Account Summary, Transaction Report, Customer Report) or exit the system.
+
+2. Account Summary Report Generation: Creates detailed reports showing customer account information including account numbers, types, balances, and customer names with statistical totals.
+
+3. Transaction Report Generation: Produces comprehensive transaction reports displaying transaction details, amounts, account relationships, and transaction status information.
+
+4. Customer Report Generation: Generates customer-focused reports showing customer demographics, account counts, and total balances per customer.
+
+5. Data Processing and Aggregation: Performs complex data processing including reading from multiple indexed files, calculating statistics, and aggregating transaction amounts by type (deposits, withdrawals, transfers, fees).
+
+6. Report Formatting and Pagination: Implements professional report formatting with headers, footers, page numbering, and automatic page breaks when line limits are exceeded.
+
+7. Work File Management: Uses temporary work files for data sorting and processing to optimize report generation performance.
+
+8. Statistical Summary Generation: Calculates and displays comprehensive totals including customer counts, account counts, transaction counts, and balance totals.
+]]>
+</KeyFeatures>
+
+<InputOutput>
+<![CDATA[
+Input Tables:
+N/A
+
+Output Tables:
+N/A
+
+Input Files:
+1. CUSTOMER-FILE: Contains customer master data including customer demographics, contact information, account relationships, and customer status. Used to retrieve customer names and details for report generation.
+2. ACCOUNT-FILE: Contains account master data including account numbers, types, balances, limits, and account status. Used to gather account information and calculate account-related statistics for reports.
+3. TRANSACTION-FILE: Contains transaction history data including transaction types, amounts, fees, dates, and status. Used to analyze transaction patterns and calculate transaction statistics for reporting purposes.
+
+Output Files:
+1. WORK-FILE: Temporary sequential file used for intermediate data processing and sorting operations during report generation. Stores processed data records before final report formatting.
+2. REPORT-FILE: Final formatted report output file containing the generated banking reports with headers, detail lines, and summary information in a structured 132-character format suitable for printing or viewing.
+
+Miscellaneous Input:
+1. User Menu Selection: Interactive input from users to select report type (AS for Account Summary, TR for Transaction Report, CR for Customer Report, XX for Exit). Determines which report generation process to execute.
+
+Miscellaneous Output:
+1. Console Messages: Status messages and prompts displayed to users including program headers, processing status updates, report summaries, and final processing statistics.
+2. Report Summary Statistics: Displays comprehensive totals and counts including total customers, accounts, transactions, and balances processed during report generation.
+]]>
+</InputOutput>
+
+<Integration>
+<![CDATA[
+This program operates as a standalone report generation system within the banking environment and does not integrate with external systems. It functions independently by reading from local banking data files and producing reports for internal banking operations and management use.
+]]>
+</Integration>
+
+
+
+</HighLevelOverviewOfThisProgram>
+
+
+
+<OverallProgramLogicAndFlow>
+
+<FlowchartRepresentation>
+<![CDATA[
+digraph G {
+    node [shape=oval, style=filled, fillcolor=lightgray];
+    
+    "PROCEDURE DIVISION" [label="PROCEDURE DIVISION\nProgram entry point"];
+    "MAIN-PROGRAM" [label="MAIN-PROGRAM\nMain program control"];
+    "INITIALIZATION" [label="INITIALIZATION\nInitialize program"];
+    "GET-CURRENT-DATE-TIME" [label="GET-CURRENT-DATE-TIME\nGet current date and time"];
+    "OPEN-FILES" [label="OPEN-FILES\nOpen all required files"];
+    "DISPLAY-HEADER" [label="DISPLAY-HEADER\nDisplay program header"];
+    "PROCESS-REPORTS" [label="PROCESS-REPORTS\nProcess report generation loop"];
+    "GET-REPORT-TYPE" [label="GET-REPORT-TYPE\nGet user report type selection"];
+    "GENERATE-ACCOUNT-SUMMARY" [label="GENERATE-ACCOUNT-SUMMARY\nGenerate account summary report"];
+    "GENERATE-TRANSACTION-REPORT" [label="GENERATE-TRANSACTION-REPORT\nGenerate transaction report"];
+    "GENERATE-CUSTOMER-REPORT" [label="GENERATE-CUSTOMER-REPORT\nGenerate customer report"];
+    "INITIALIZE-REPORT" [label="INITIALIZE-REPORT\nInitialize report variables"];
+    "BUILD-ACCOUNT-WORK-FILE" [label="BUILD-ACCOUNT-WORK-FILE\nBuild work file for account data"];
+    "PROCESS-ACCOUNT-FOR-REPORT" [label="PROCESS-ACCOUNT-FOR-REPORT\nProcess individual account record"];
+    "LOOKUP-CUSTOMER-INFO" [label="LOOKUP-CUSTOMER-INFO\nLookup customer information"];
+    "CALCULATE-ACCOUNT-STATISTICS" [label="CALCULATE-ACCOUNT-STATISTICS\nCalculate account statistics"];
+    "COUNT-ACCOUNT-TRANSACTIONS" [label="COUNT-ACCOUNT-TRANSACTIONS\nCount transactions for account"];
+    "ACCUMULATE-TRANSACTION-AMOUNTS" [label="ACCUMULATE-TRANSACTION-AMOUNTS\nAccumulate transaction amounts"];
+    "WRITE-WORK-RECORD" [label="WRITE-WORK-RECORD\nWrite record to work file"];
+    "BUILD-TRANSACTION-WORK-FILE" [label="BUILD-TRANSACTION-WORK-FILE\nBuild work file for transaction data"];
+    "PROCESS-TRANSACTION-FOR-REPORT" [label="PROCESS-TRANSACTION-FOR-REPORT\nProcess individual transaction record"];
+    "LOOKUP-ACCOUNT-INFO" [label="LOOKUP-ACCOUNT-INFO\nLookup account information"];
+    "WRITE-TRANSACTION-WORK-RECORD" [label="WRITE-TRANSACTION-WORK-RECORD\nWrite transaction work record"];
+    "BUILD-CUSTOMER-WORK-FILE" [label="BUILD-CUSTOMER-WORK-FILE\nBuild work file for customer data"];
+    "PROCESS-CUSTOMER-FOR-REPORT" [label="PROCESS-CUSTOMER-FOR-REPORT\nProcess individual customer record"];
+    "CALCULATE-CUSTOMER-STATISTICS" [label="CALCULATE-CUSTOMER-STATISTICS\nCalculate customer statistics"];
+    "COUNT-CUSTOMER-ACCOUNTS" [label="COUNT-CUSTOMER-ACCOUNTS\nCount accounts for customer"];
+    "WRITE-CUSTOMER-WORK-RECORD" [label="WRITE-CUSTOMER-WORK-RECORD\nWrite customer work record"];
+    "SORT-WORK-FILE" [label="SORT-WORK-FILE\nSort work file data"];
+    "WRITE-ACCOUNT-REPORT" [label="WRITE-ACCOUNT-REPORT\nWrite account summary report"];
+    "WRITE-ACCOUNT-REPORT-LINE" [label="WRITE-ACCOUNT-REPORT-LINE\nWrite account report line"];
+    "WRITE-TRANSACTION-REPORT" [label="WRITE-TRANSACTION-REPORT\nWrite transaction report"];
+    "WRITE-TRANSACTION-REPORT-LINE" [label="WRITE-TRANSACTION-REPORT-LINE\nWrite transaction report line"];
+    "WRITE-CUSTOMER-REPORT" [label="WRITE-CUSTOMER-REPORT\nWrite customer report"];
+    "WRITE-CUSTOMER-REPORT-LINE" [label="WRITE-CUSTOMER-REPORT-LINE\nWrite customer report line"];
+    "WRITE-REPORT-HEADERS" [label="WRITE-REPORT-HEADERS\nWrite report headers"];
+    "WRITE-ACCOUNT-SUMMARY-HEADERS" [label="WRITE-ACCOUNT-SUMMARY-HEADERS\nWrite account summary headers"];
+    "WRITE-TRANSACTION-REPORT-HEADERS" [label="WRITE-TRANSACTION-REPORT-HEADERS\nWrite transaction report headers"];
+    "WRITE-CUSTOMER-REPORT-HEADERS" [label="WRITE-CUSTOMER-REPORT-HEADERS\nWrite customer report headers"];
+    "WRITE-REPORT-FOOTERS" [label="WRITE-REPORT-FOOTERS\nWrite report footers"];
+    "DISPLAY-REPORT-SUMMARY" [label="DISPLAY-REPORT-SUMMARY\nDisplay report summary"];
+    "CLEANUP" [label="CLEANUP\nCleanup and close files"];
+    "CLOSE-FILES" [label="CLOSE-FILES\nClose all files"];
+    "DISPLAY-SUMMARY" [label="DISPLAY-SUMMARY\nDisplay final summary"];
+    "END" [label="END\nProgram termination"];
+
+    "PROCEDURE DIVISION" -> "MAIN-PROGRAM";
+    "MAIN-PROGRAM" -> "INITIALIZATION";
+    "MAIN-PROGRAM" -> "PROCESS-REPORTS";
+    "MAIN-PROGRAM" -> "CLEANUP";
+    "MAIN-PROGRAM" -> "END";
+    
+    "INITIALIZATION" -> "GET-CURRENT-DATE-TIME";
+    "INITIALIZATION" -> "OPEN-FILES";
+    "INITIALIZATION" -> "DISPLAY-HEADER";
+    
+    "OPEN-FILES" -> "END" [label="if file status not equal 00"];
+    
+    "PROCESS-REPORTS" -> "GET-REPORT-TYPE";
+    "GET-REPORT-TYPE" -> "GENERATE-ACCOUNT-SUMMARY" [label="if WS-ACCOUNT-SUMMARY"];
+    "GET-REPORT-TYPE" -> "GENERATE-TRANSACTION-REPORT" [label="if WS-TRANSACTION-REPORT"];
+    "GET-REPORT-TYPE" -> "GENERATE-CUSTOMER-REPORT" [label="if WS-CUSTOMER-REPORT"];
+    "GET-REPORT-TYPE" -> "PROCESS-REPORTS" [label="if not WS-EXIT"];
+    
+    "GENERATE-ACCOUNT-SUMMARY" -> "INITIALIZE-REPORT";
+    "GENERATE-ACCOUNT-SUMMARY" -> "BUILD-ACCOUNT-WORK-FILE";
+    "GENERATE-ACCOUNT-SUMMARY" -> "SORT-WORK-FILE";
+    "GENERATE-ACCOUNT-SUMMARY" -> "WRITE-ACCOUNT-REPORT";
+    "GENERATE-ACCOUNT-SUMMARY" -> "DISPLAY-REPORT-SUMMARY";
+    "GENERATE-ACCOUNT-SUMMARY" -> "PROCESS-REPORTS";
+    
+    "GENERATE-TRANSACTION-REPORT" -> "INITIALIZE-REPORT";
+    "GENERATE-TRANSACTION-REPORT" -> "BUILD-TRANSACTION-WORK-FILE";
+    "GENERATE-TRANSACTION-REPORT" -> "SORT-WORK-FILE";
+    "GENERATE-TRANSACTION-REPORT" -> "WRITE-TRANSACTION-REPORT";
+    "GENERATE-TRANSACTION-REPORT" -> "DISPLAY-REPORT-SUMMARY";
+    "GENERATE-TRANSACTION-REPORT" -> "PROCESS-REPORTS";
+    
+    "GENERATE-CUSTOMER-REPORT" -> "INITIALIZE-REPORT";
+    "GENERATE-CUSTOMER-REPORT" -> "BUILD-CUSTOMER-WORK-FILE";
+    "GENERATE-CUSTOMER-REPORT" -> "SORT-WORK-FILE";
+    "GENERATE-CUSTOMER-REPORT" -> "WRITE-CUSTOMER-REPORT";
+    "GENERATE-CUSTOMER-REPORT" -> "DISPLAY-REPORT-SUMMARY";
+    "GENERATE-CUSTOMER-REPORT" -> "PROCESS-REPORTS";
+    
+    "BUILD-ACCOUNT-WORK-FILE" -> "PROCESS-ACCOUNT-FOR-REPORT" [label="if account status equal 00"];
+    "PROCESS-ACCOUNT-FOR-REPORT" -> "LOOKUP-CUSTOMER-INFO";
+    "PROCESS-ACCOUNT-FOR-REPORT" -> "CALCULATE-ACCOUNT-STATISTICS";
+    "PROCESS-ACCOUNT-FOR-REPORT" -> "WRITE-WORK-RECORD";
+    "PROCESS-ACCOUNT-FOR-REPORT" -> "BUILD-ACCOUNT-WORK-FILE";
+    
+    "CALCULATE-ACCOUNT-STATISTICS" -> "COUNT-ACCOUNT-TRANSACTIONS";
+    "COUNT-ACCOUNT-TRANSACTIONS" -> "ACCUMULATE-TRANSACTION-AMOUNTS" [label="if transaction matches account"];
+    "ACCUMULATE-TRANSACTION-AMOUNTS" -> "COUNT-ACCOUNT-TRANSACTIONS";
+    
+    "BUILD-TRANSACTION-WORK-FILE" -> "PROCESS-TRANSACTION-FOR-REPORT" [label="if transaction status equal 00"];
+    "PROCESS-TRANSACTION-FOR-REPORT" -> "LOOKUP-ACCOUNT-INFO";
+    "PROCESS-TRANSACTION-FOR-REPORT" -> "WRITE-TRANSACTION-WORK-RECORD";
+    "PROCESS-TRANSACTION-FOR-REPORT" -> "BUILD-TRANSACTION-WORK-FILE";
+    
+    "BUILD-CUSTOMER-WORK-FILE" -> "PROCESS-CUSTOMER-FOR-REPORT" [label="if customer status equal 00"];
+    "PROCESS-CUSTOMER-FOR-REPORT" -> "CALCULATE-CUSTOMER-STATISTICS";
+    "PROCESS-CUSTOMER-FOR-REPORT" -> "WRITE-CUSTOMER-WORK-RECORD";
+    "PROCESS-CUSTOMER-FOR-REPORT" -> "BUILD-CUSTOMER-WORK-FILE";
+    
+    "CALCULATE-CUSTOMER-STATISTICS" -> "COUNT-CUSTOMER-ACCOUNTS";
+    
+    "WRITE-ACCOUNT-REPORT" -> "WRITE-REPORT-HEADERS";
+    "WRITE-ACCOUNT-REPORT" -> "WRITE-ACCOUNT-SUMMARY-HEADERS";
+    "WRITE-ACCOUNT-REPORT" -> "WRITE-ACCOUNT-REPORT-LINE" [label="if work status equal 00"];
+    "WRITE-ACCOUNT-REPORT" -> "WRITE-REPORT-FOOTERS";
+    "WRITE-ACCOUNT-REPORT-LINE" -> "WRITE-REPORT-HEADERS" [label="if line count >= max lines per page"];
+    "WRITE-ACCOUNT-REPORT-LINE" -> "WRITE-ACCOUNT-SUMMARY-HEADERS" [label="if line count >= max lines per page"];
+    "WRITE-ACCOUNT-REPORT-LINE" -> "WRITE-ACCOUNT-REPORT";
+    
+    "WRITE-TRANSACTION-REPORT" -> "WRITE-REPORT-HEADERS";
+    "WRITE-TRANSACTION-REPORT" -> "WRITE-TRANSACTION-REPORT-HEADERS";
+    "WRITE-TRANSACTION-REPORT" -> "WRITE-TRANSACTION-REPORT-LINE" [label="if work status equal 00"];
+    "WRITE-TRANSACTION-REPORT" -> "WRITE-REPORT-FOOTERS";
+    "WRITE-TRANSACTION-REPORT-LINE" -> "WRITE-REPORT-HEADERS" [label="if line count >= max lines per page"];
+    "WRITE-TRANSACTION-REPORT-LINE" -> "WRITE-TRANSACTION-REPORT-HEADERS" [label="if line count >= max lines per page"];
+    "WRITE-TRANSACTION-REPORT-LINE" -> "WRITE-TRANSACTION-REPORT";
+    
+    "WRITE-CUSTOMER-REPORT" -> "WRITE-REPORT-HEADERS";
+    "WRITE-CUSTOMER-REPORT" -> "WRITE-CUSTOMER-REPORT-HEADERS";
+    "WRITE-CUSTOMER-REPORT" -> "WRITE-CUSTOMER-REPORT-LINE" [label="if work status equal 00"];
+    "WRITE-CUSTOMER-REPORT" -> "WRITE-REPORT-FOOTERS";
+    "WRITE-CUSTOMER-REPORT-LINE" -> "WRITE-REPORT-HEADERS" [label="if line count >= max lines per page"];
+    "WRITE-CUSTOMER-REPORT-LINE" -> "WRITE-CUSTOMER-REPORT-HEADERS" [label="if line count >= max lines per page"];
+    "WRITE-CUSTOMER-REPORT-LINE" -> "WRITE-CUSTOMER-REPORT";
+    
+    "CLEANUP" -> "CLOSE-FILES";
+    "CLEANUP" -> "DISPLAY-SUMMARY";
+}
+]]>
+</FlowchartRepresentation>
+
+<ProgramStructureAndModules>
+    <MajorFunctionality>
+        <![CDATA[
+        The REPORTGEN.cbl program contains multiple paragraphs within the PROCEDURE DIVISION that work together to generate banking reports. Each module is a paragraph since none explicitly contains the word "SECTION" in their headers.
+
+        The major paragraphs and their functionality are:
+
+        1. MAIN-PROGRAM (paragraph): The main entry point that orchestrates the entire program flow by performing initialization, report processing, and cleanup operations before terminating with STOP RUN.
+
+        2. INITIALIZATION (paragraph): Sets up the program environment by getting current date/time, opening all required files (CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE, WORK-FILE, REPORT-FILE), and displaying program header information.
+
+        3. GET-CURRENT-DATE-TIME (paragraph): Retrieves system date and time using COBOL intrinsic functions and stores them in working storage variables for use in report headers.
+
+        4. OPEN-FILES (paragraph): Opens all input files (customer, account, transaction) and output files (work, report) with appropriate error handling. Sets return code to 16 and terminates if any file cannot be opened.
+
+        5. DISPLAY-HEADER (paragraph): Shows program identification and current date/time information on the console for user feedback.
+
+        6. PROCESS-REPORTS (paragraph): Contains the main processing loop using PERFORM UNTIL with condition variable WS-EXIT. Uses EVALUATE statement to determine which report type to generate based on user selection.
+
+        7. GET-REPORT-TYPE (paragraph): Presents menu options to user and accepts their choice for report type (AS=Account Summary, TR=Transaction Report, CR=Customer Report, XX=Exit).
+
+        8. GENERATE-ACCOUNT-SUMMARY (paragraph): Orchestrates account summary report generation by initializing counters, building work file with account data, sorting, and writing the formatted report.
+
+        9. GENERATE-TRANSACTION-REPORT (paragraph): Manages transaction report creation through initialization, work file building with transaction data, sorting, and report output.
+
+        10. GENERATE-CUSTOMER-REPORT (paragraph): Controls customer report generation by preparing data, building work file with customer information, and producing formatted output.
+
+        11. INITIALIZE-REPORT (paragraph): Resets all counters and accumulator variables to zero before each report generation cycle.
+
+        12. BUILD-ACCOUNT-WORK-FILE (paragraph): Reads through ACCOUNT-FILE sequentially using START and READ NEXT operations, processes each account record, and builds temporary work file for reporting.
+
+        13. PROCESS-ACCOUNT-FOR-REPORT (paragraph): Processes individual account records by looking up customer information, calculating statistics, and writing to work file while maintaining totals.
+
+        14. LOOKUP-CUSTOMER-INFO (paragraph): Retrieves customer details from CUSTOMER-FILE using account's customer ID for report display purposes.
+
+        15. CALCULATE-ACCOUNT-STATISTICS (paragraph): Computes transaction counts and amounts for each account by analyzing related transaction records.
+
+        16. COUNT-ACCOUNT-TRANSACTIONS (paragraph): Iterates through TRANSACTION-FILE to count and accumulate transaction amounts for specific accounts.
+
+        17. ACCUMULATE-TRANSACTION-AMOUNTS (paragraph): Uses EVALUATE statement to categorize transaction types (DP=Deposit, WD=Withdrawal, TR=Transfer) and accumulate amounts accordingly.
+
+        18. WRITE-WORK-RECORD (paragraph): Formats and writes account information to the temporary work file for subsequent sorting and reporting.
+
+        19. BUILD-TRANSACTION-WORK-FILE (paragraph): Constructs work file containing transaction data by reading TRANSACTION-FILE sequentially and processing each record.
+
+        20. PROCESS-TRANSACTION-FOR-REPORT (paragraph): Handles individual transaction records by looking up account information and writing formatted data to work file.
+
+        21. LOOKUP-ACCOUNT-INFO (paragraph): Retrieves account details from ACCOUNT-FILE for transaction reporting when from-account is specified.
+
+        22. WRITE-TRANSACTION-WORK-RECORD (paragraph): Formats transaction data and writes it to work file using transaction fields mapped to work record structure.
+
+        23. BUILD-CUSTOMER-WORK-FILE (paragraph): Creates work file with customer data by reading CUSTOMER-FILE sequentially and processing each customer record.
+
+        24. PROCESS-CUSTOMER-FOR-REPORT (paragraph): Processes individual customer records by calculating statistics and writing formatted data to work file.
+
+        25. CALCULATE-CUSTOMER-STATISTICS (paragraph): Computes customer-level statistics by analyzing associated account information.
+
+        26. COUNT-CUSTOMER-ACCOUNTS (paragraph): Counts accounts and accumulates balances for each customer by scanning ACCOUNT-FILE.
+
+        27. WRITE-CUSTOMER-WORK-RECORD (paragraph): Formats customer information and writes it to work file for report generation.
+
+        28. SORT-WORK-FILE (paragraph): Closes and reopens work file to prepare sorted data for report output.
+
+        29. WRITE-ACCOUNT-REPORT (paragraph): Generates formatted account summary report by reading work file and writing report lines with headers and footers.
+
+        30. WRITE-ACCOUNT-REPORT-LINE (paragraph): Formats individual account report lines with proper field positioning and handles page breaks.
+
+        31. WRITE-TRANSACTION-REPORT (paragraph): Produces transaction report by reading work file and generating formatted output with appropriate headers.
+
+        32. WRITE-TRANSACTION-REPORT-LINE (paragraph): Formats individual transaction report lines and manages page overflow conditions.
+
+        33. WRITE-CUSTOMER-REPORT (paragraph): Creates customer report by processing work file data and generating formatted output.
+
+        34. WRITE-CUSTOMER-REPORT-LINE (paragraph): Formats individual customer report lines with proper field alignment and page management.
+
+        35. WRITE-REPORT-HEADERS (paragraph): Generates standard report headers including date, time, and page numbers for all report types.
+
+        36. WRITE-ACCOUNT-SUMMARY-HEADERS (paragraph): Writes specific column headers for account summary reports.
+
+        37. WRITE-TRANSACTION-REPORT-HEADERS (paragraph): Outputs column headers specific to transaction reports.
+
+        38. WRITE-CUSTOMER-REPORT-HEADERS (paragraph): Generates column headers for customer reports.
+
+        39. WRITE-REPORT-FOOTERS (paragraph): Creates report footers with summary totals for customers, accounts, and balances.
+
+        40. DISPLAY-REPORT-SUMMARY (paragraph): Shows completion message and summary statistics on console after each report generation.
+
+        41. CLEANUP (paragraph): Performs program termination activities by closing files and displaying final summary information.
+
+        42. CLOSE-FILES (paragraph): Closes all opened files (customer, account, transaction, work, report) to ensure proper resource cleanup.
+
+        43. DISPLAY-SUMMARY (paragraph): Shows final processing summary including totals and return code before program termination.
+        ]]>
+    </MajorFunctionality>
+    <ModulesContributeToProgramObjective>
+        <![CDATA[
+        The program's overall objective is to generate comprehensive banking reports including account summaries, transaction reports, and customer reports. Each paragraph contributes to this objective in specific ways:
+
+        The main control flow paragraphs (MAIN-PROGRAM, PROCESS-REPORTS) provide the structural framework that allows users to generate multiple reports in a single program execution through an interactive menu system.
+
+        The initialization paragraphs (INITIALIZATION, GET-CURRENT-DATE-TIME, OPEN-FILES, DISPLAY-HEADER) establish the necessary environment by opening required data files, capturing timestamps for report headers, and providing user feedback about program status.
+
+        The report generation orchestration paragraphs (GENERATE-ACCOUNT-SUMMARY, GENERATE-TRANSACTION-REPORT, GENERATE-CUSTOMER-REPORT) coordinate the multi-step process of data extraction, processing, and formatting for each report type.
+
+        The data building paragraphs (BUILD-ACCOUNT-WORK-FILE, BUILD-TRANSACTION-WORK-FILE, BUILD-CUSTOMER-WORK-FILE) extract relevant information from the indexed banking files and consolidate it into a temporary sequential work file for efficient processing.
+
+        The data processing paragraphs (PROCESS-ACCOUNT-FOR-REPORT, PROCESS-TRANSACTION-FOR-REPORT, PROCESS-CUSTOMER-FOR-REPORT) perform the business logic of calculating statistics, looking up related information, and preparing data for report output.
+
+        The calculation paragraphs (CALCULATE-ACCOUNT-STATISTICS, CALCULATE-CUSTOMER-STATISTICS, COUNT-ACCOUNT-TRANSACTIONS, COUNT-CUSTOMER-ACCOUNTS, ACCUMULATE-TRANSACTION-AMOUNTS) implement the mathematical and analytical functions needed to provide meaningful summary information in the reports.
+
+        The lookup paragraphs (LOOKUP-CUSTOMER-INFO, LOOKUP-ACCOUNT-INFO) provide data integration by retrieving related information from different files to create comprehensive report records.
+
+        The work file management paragraphs (WRITE-WORK-RECORD, WRITE-TRANSACTION-WORK-RECORD, WRITE-CUSTOMER-WORK-RECORD, SORT-WORK-FILE) handle the temporary storage and organization of processed data before final report generation.
+
+        The report output paragraphs (WRITE-ACCOUNT-REPORT, WRITE-TRANSACTION-REPORT, WRITE-CUSTOMER-REPORT) generate the final formatted reports by reading the processed work file data and applying appropriate formatting.
+
+        The formatting paragraphs (WRITE-ACCOUNT-REPORT-LINE, WRITE-TRANSACTION-REPORT-LINE, WRITE-CUSTOMER-REPORT-LINE) handle the detailed formatting of individual report lines with proper field positioning and data presentation.
+
+        The header and footer paragraphs (WRITE-REPORT-HEADERS, WRITE-ACCOUNT-SUMMARY-HEADERS, WRITE-TRANSACTION-REPORT-HEADERS, WRITE-CUSTOMER-REPORT-HEADERS, WRITE-REPORT-FOOTERS) provide professional report presentation with consistent headers, column titles, and summary information.
+
+        The utility paragraphs (INITIALIZE-REPORT, DISPLAY-REPORT-SUMMARY, GET-REPORT-TYPE) support the user interface and data management aspects of the reporting system.
+
+        The cleanup paragraphs (CLEANUP, CLOSE-FILES, DISPLAY-SUMMARY) ensure proper resource management and provide final status information to users.
+
+        Together, these paragraphs create a comprehensive reporting system that can process large volumes of banking data and present it in multiple formatted views suitable for different business purposes.
+        ]]>
+    </ModulesContributeToProgramObjective>
+    <ModuleDependencies>
+        <![CDATA[
+        The paragraphs in REPORTGEN.cbl have specific dependencies and interactions that create the program's execution flow:
+
+        MAIN-PROGRAM serves as the primary controller and depends on INITIALIZATION, PROCESS-REPORTS, and CLEANUP paragraphs to complete the program execution sequence.
+
+        INITIALIZATION depends on GET-CURRENT-DATE-TIME, OPEN-FILES, and DISPLAY-HEADER paragraphs to properly set up the program environment before processing begins.
+
+        PROCESS-REPORTS depends on GET-REPORT-TYPE to obtain user input and then conditionally depends on GENERATE-ACCOUNT-SUMMARY, GENERATE-TRANSACTION-REPORT, or GENERATE-CUSTOMER-REPORT based on the user's selection through the EVALUATE statement logic.
+
+        GENERATE-ACCOUNT-SUMMARY depends on INITIALIZE-REPORT, BUILD-ACCOUNT-WORK-FILE, SORT-WORK-FILE, WRITE-ACCOUNT-REPORT, and DISPLAY-REPORT-SUMMARY paragraphs in sequential order.
+
+        GENERATE-TRANSACTION-REPORT depends on INITIALIZE-REPORT, BUILD-TRANSACTION-WORK-FILE, SORT-WORK-FILE, WRITE-TRANSACTION-REPORT, and DISPLAY-REPORT-SUMMARY paragraphs.
+
+        GENERATE-CUSTOMER-REPORT depends on INITIALIZE-REPORT, BUILD-CUSTOMER-WORK-FILE, SORT-WORK-FILE, WRITE-CUSTOMER-REPORT, and DISPLAY-REPORT-SUMMARY paragraphs.
+
+        BUILD-ACCOUNT-WORK-FILE depends on PROCESS-ACCOUNT-FOR-REPORT for each account record processed during the sequential file reading loop.
+
+        PROCESS-ACCOUNT-FOR-REPORT depends on LOOKUP-CUSTOMER-INFO, CALCULATE-ACCOUNT-STATISTICS, and WRITE-WORK-RECORD paragraphs to complete account processing.
+
+        CALCULATE-ACCOUNT-STATISTICS depends on COUNT-ACCOUNT-TRANSACTIONS paragraph to gather transaction-related statistics for each account.
+
+        COUNT-ACCOUNT-TRANSACTIONS depends on ACCUMULATE-TRANSACTION-AMOUNTS paragraph for each transaction record that matches the current account.
+
+        BUILD-TRANSACTION-WORK-FILE depends on PROCESS-TRANSACTION-FOR-REPORT for each transaction record during sequential processing.
+
+        PROCESS-TRANSACTION-FOR-REPORT depends on LOOKUP-ACCOUNT-INFO and WRITE-TRANSACTION-WORK-RECORD paragraphs to complete transaction processing.
+
+        BUILD-CUSTOMER-WORK-FILE depends on PROCESS-CUSTOMER-FOR-REPORT for each customer record during sequential file processing.
+
+        PROCESS-CUSTOMER-FOR-REPORT depends on CALCULATE-CUSTOMER-STATISTICS and WRITE-CUSTOMER-WORK-RECORD paragraphs.
+
+        CALCULATE-CUSTOMER-STATISTICS depends on COUNT-CUSTOMER-ACCOUNTS paragraph to gather account-related information for each customer.
+
+        WRITE-ACCOUNT-REPORT depends on WRITE-REPORT-HEADERS, WRITE-ACCOUNT-SUMMARY-HEADERS, WRITE-ACCOUNT-REPORT-LINE (for each work file record), and WRITE-REPORT-FOOTERS paragraphs.
+
+        WRITE-TRANSACTION-REPORT depends on WRITE-REPORT-HEADERS, WRITE-TRANSACTION-REPORT-HEADERS, WRITE-TRANSACTION-REPORT-LINE (for each work file record), and WRITE-REPORT-FOOTERS paragraphs.
+
+        WRITE-CUSTOMER-REPORT depends on WRITE-REPORT-HEADERS, WRITE-CUSTOMER-REPORT-HEADERS, WRITE-CUSTOMER-REPORT-LINE (for each work file record), and WRITE-REPORT-FOOTERS paragraphs.
+
+        The report line writing paragraphs (WRITE-ACCOUNT-REPORT-LINE, WRITE-TRANSACTION-REPORT-LINE, WRITE-CUSTOMER-REPORT-LINE) conditionally depend on their respective header paragraphs when page breaks occur due to line count exceeding maximum lines per page.
+
+        CLEANUP depends on CLOSE-FILES and DISPLAY-SUMMARY paragraphs to properly terminate the program.
+
+        Several paragraphs have conditional dependencies based on file status checks and IF statement logic, particularly in file operations where error conditions may cause early program termination.
+
+        The program also has data dependencies where later paragraphs rely on working storage variables and accumulators populated by earlier paragraphs, such as the relationship between data building paragraphs and their corresponding report writing paragraphs.
+
+        Cross-file dependencies exist where paragraphs reading one file type depend on paragraphs that can access related files, such as LOOKUP-CUSTOMER-INFO being called from account processing and LOOKUP-ACCOUNT-INFO being called from transaction processing.
+        ]]>
+    </ModuleDependencies>
+</ProgramStructureAndModules>
+
+<ControlFlowAndLogic>
+    <ControlFlowExplanation>
+        <![CDATA[
+        The REPORTGEN program follows a structured control flow with the following sequence:
+
+        1. **Main Program Entry**: The program starts at MAIN-PROGRAM paragraph which performs three sequential operations:
+           - INITIALIZATION
+           - PROCESS-REPORTS 
+           - CLEANUP
+           - STOP RUN
+
+        2. **Initialization Phase**: The INITIALIZATION paragraph executes three sub-processes:
+           - GET-CURRENT-DATE-TIME: Retrieves current date and time using COBOL functions
+           - OPEN-FILES: Opens all required files (CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE, WORK-FILE, REPORT-FILE) with error checking for each file status
+           - DISPLAY-HEADER: Shows program banner and current date/time
+
+        3. **Main Processing Loop**: PROCESS-REPORTS contains a PERFORM UNTIL loop that continues until WS-EXIT condition is true:
+           - GET-REPORT-TYPE: Prompts user for report selection
+           - EVALUATE statement branches to one of three report generation routines or exit
+
+        4. **Report Generation Flows**: Each report type follows a similar pattern:
+           - GENERATE-ACCOUNT-SUMMARY, GENERATE-TRANSACTION-REPORT, or GENERATE-CUSTOMER-REPORT
+           - Each performs: INITIALIZE-REPORT, BUILD-*-WORK-FILE, SORT-WORK-FILE, WRITE-*-REPORT, DISPLAY-REPORT-SUMMARY
+
+        5. **Data Processing Loops**: Each BUILD-*-WORK-FILE paragraph uses sequential file processing:
+           - START statement to position at beginning of indexed file
+           - PERFORM UNTIL loop with READ NEXT operations
+           - Process each record and write to work file
+
+        6. **Report Writing**: Each WRITE-*-REPORT paragraph:
+           - Writes headers
+           - PERFORM UNTIL loop to read work file and format output lines
+           - Writes footers with totals
+
+        7. **Cleanup Phase**: CLEANUP paragraph performs:
+           - CLOSE-FILES: Closes all opened files
+           - DISPLAY-SUMMARY: Shows final processing statistics
+
+        The program uses nested PERFORM loops throughout, particularly in the data processing sections where outer loops read files and inner loops process related records from other files.
+        ]]>
+    </ControlFlowExplanation>
+</ControlFlowAndLogic>
+
+
+
+<DecisionPointsAndConditionalLogic>
+    <MajorDecisionPoints>
+        <![CDATA[
+        The program contains several major decision points that control execution flow:
+
+        1. **File Status Checking**: Multiple decision points in OPEN-FILES paragraph check each file status:
+           - IF CUSTOMER-STATUS NOT = '00' sets return code 16 and stops execution
+           - IF ACCOUNT-STATUS NOT = '00' sets return code 16 and stops execution
+           - IF TRANSACTION-STATUS NOT = '00' sets return code 16 and stops execution
+           - IF WORK-STATUS NOT = '00' sets return code 16 and stops execution
+           - IF REPORT-STATUS NOT = '00' sets return code 16 and stops execution
+
+        2. **Report Type Selection**: EVALUATE TRUE statement in PROCESS-REPORTS determines report generation path:
+           - WHEN WS-ACCOUNT-SUMMARY executes account summary generation
+           - WHEN WS-TRANSACTION-REPORT executes transaction report generation
+           - WHEN WS-CUSTOMER-REPORT executes customer report generation
+           - WHEN WS-EXIT continues to exit loop
+           - WHEN OTHER displays error message for invalid selection
+
+        3. **File Processing Loops**: Multiple PERFORM UNTIL loops with file status conditions:
+           - PERFORM UNTIL ACCOUNT-STATUS NOT = '00' in BUILD-ACCOUNT-WORK-FILE
+           - PERFORM UNTIL TRANSACTION-STATUS NOT = '00' in BUILD-TRANSACTION-WORK-FILE
+           - PERFORM UNTIL CUSTOMER-STATUS NOT = '00' in BUILD-CUSTOMER-WORK-FILE
+           - PERFORM UNTIL WORK-STATUS NOT = '00' in report writing paragraphs
+
+        4. **Record Matching Logic**: Conditional statements for data relationships:
+           - IF TRANS-FROM-ACCOUNT = ACCT-NUMBER OR TRANS-TO-ACCOUNT = ACCT-NUMBER in COUNT-ACCOUNT-TRANSACTIONS
+           - IF ACCT-CUSTOMER-ID = CUST-ID in COUNT-CUSTOMER-ACCOUNTS
+
+        5. **Page Break Control**: Line counting decision in report writing:
+           - IF WS-LINE-COUNT >= WS-MAX-LINES-PER-PAGE triggers new page headers
+
+        6. **Transaction Type Processing**: EVALUATE TRANS-TYPE in ACCUMULATE-TRANSACTION-AMOUNTS:
+           - WHEN 'DP' adds to deposits total
+           - WHEN 'WD' adds to withdrawals total  
+           - WHEN 'TR' adds to transfers total
+
+        7. **Data Validation**: READ operations with INVALID KEY conditions for file lookups in LOOKUP-CUSTOMER-INFO and LOOKUP-ACCOUNT-INFO paragraphs
+        ]]>
+    </MajorDecisionPoints>
+    <DecisionPointsConditionsRulesExplain>
+        <![CDATA[
+        The conditions and rules governing each decision point are:
+
+        1. **File Status Validation Rules**: 
+           - Condition: File status must equal '00' for successful operation
+           - Rule: Any non-zero file status during file opening terminates program with return code 16
+           - Impact: Ensures all required files are accessible before processing begins
+
+        2. **Report Selection Logic**:
+           - Condition: User input stored in WS-REPORT-TYPE field
+           - Rule: 88-level conditions (WS-ACCOUNT-SUMMARY, WS-TRANSACTION-REPORT, WS-CUSTOMER-REPORT, WS-EXIT) determine execution path
+           - Impact: Directs program to appropriate report generation routine or exit
+
+        3. **File Processing Termination**:
+           - Condition: File status changes from '00' indicate end-of-file or error
+           - Rule: PERFORM UNTIL loops continue while status equals '00'
+           - Impact: Ensures complete file processing and proper loop termination
+
+        4. **Data Relationship Matching**:
+           - Condition: Account numbers and customer IDs must match between files
+           - Rule: Equality comparisons determine if records should be processed together
+           - Impact: Ensures accurate reporting of related data across multiple files
+
+        5. **Page Formatting Control**:
+           - Condition: Line count compared to maximum lines per page (60)
+           - Rule: When line count reaches or exceeds maximum, new page headers are written
+           - Impact: Maintains proper report formatting and readability
+
+        6. **Transaction Categorization**:
+           - Condition: Transaction type code determines accumulation category
+           - Rule: Specific type codes ('DP', 'WD', 'TR') route amounts to appropriate totals
+           - Impact: Enables accurate financial reporting by transaction type
+
+        7. **Record Existence Validation**:
+           - Condition: INVALID KEY condition on READ operations
+           - Rule: When key not found, default values or spaces are used
+           - Impact: Prevents program termination due to missing related records and maintains data integrity
+
+        8. **Main Processing Loop Control**:
+           - Condition: WS-EXIT flag controls main processing loop
+           - Rule: Loop continues until user selects exit option ('XX')
+           - Impact: Allows multiple report generation in single program execution
+
+        These decision points work together to create a robust report generation system that handles file errors gracefully, processes data relationships accurately, and provides user-controlled report selection with proper formatting.
+        ]]>
+    </DecisionPointsConditionsRulesExplain>
+</DecisionPointsAndConditionalLogic>
+
+<DataFlowAndManipulation>
+    <DataFlow>
+        <![CDATA[
+        The REPORTGEN program processes data through a structured flow involving five files: CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE, WORK-FILE, and REPORT-FILE.
+
+        Input Data Flow:
+        - CUSTOMER-FILE: Contains customer records with personal information, addresses, contact details, and account summaries. The program reads this indexed file using dynamic access mode with CUST-ID as the record key.
+        - ACCOUNT-FILE: Stores account information including account numbers, types, balances, limits, and audit data. Accessed dynamically using ACCT-NUMBER as the record key.
+        - TRANSACTION-FILE: Contains transaction records with transaction details, amounts, dates, and audit information. Accessed dynamically using TRANS-ID as the record key.
+
+        Processing Data Flow:
+        - The program creates a temporary WORK-FILE to consolidate and sort data from the three input files based on the selected report type.
+        - For each report type (Account Summary, Transaction Report, Customer Report), the program builds corresponding work records by reading and joining data from the input files.
+        - The WORK-FILE serves as an intermediate storage for processed data before final report generation.
+
+        Output Data Flow:
+        - REPORT-FILE: Sequential output file that contains the formatted report data written as 132-character records.
+        - The program writes report headers, detail lines, and footers to create structured reports.
+        - Console displays provide user interaction for report type selection and processing summaries.
+
+        File Processing Sequence:
+        1. Opens all input files (CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE) for input
+        2. Opens WORK-FILE and REPORT-FILE for output
+        3. Based on user selection, builds work records by reading and processing input files
+        4. Sorts the WORK-FILE data
+        5. Generates formatted reports by reading WORK-FILE and writing to REPORT-FILE
+        6. Closes all files upon completion
+        ]]>
+    </DataFlow>
+    <DataTransformations>
+        <![CDATA[
+        The program performs several data transformations and calculations:
+
+        Customer Name Concatenation:
+        - Combines CUST-LAST-NAME and CUST-FIRST-NAME from CUSTOMER-RECORD using FUNCTION CONCATENATE with comma separation
+        - Result stored in WR-CUSTOMER-NAME field of WORK-RECORD
+
+        Account Statistics Calculation:
+        - For each account, calculates transaction statistics by reading TRANSACTION-FILE
+        - Accumulates transaction counts, deposits, withdrawals, transfers, and fees
+        - Uses EVALUATE statement to categorize transactions by TRANS-TYPE ('DP' for deposits, 'WD' for withdrawals, 'TR' for transfers)
+        - Stores calculated values in WR-TRANSACTION-COUNT, WR-TOTAL-DEPOSITS, WR-TOTAL-WITHDRAWALS, WR-TOTAL-TRANSFERS, and WR-TOTAL-FEES
+
+        Customer Account Aggregation:
+        - For customer reports, counts the number of accounts per customer by reading ACCOUNT-FILE
+        - Sums account balances to calculate total customer balance
+        - Stores account count in WR-TRANSACTION-COUNT and total balance in WR-TOTAL-DEPOSITS
+
+        Data Field Mapping:
+        - Maps different source fields to common WORK-RECORD fields based on report type
+        - For account reports: ACCT-CUSTOMER-ID → WR-CUSTOMER-ID, ACCT-NUMBER → WR-ACCOUNT-NUMBER
+        - For transaction reports: TRANS-ID → WR-CUSTOMER-ID, TRANS-FROM-ACCOUNT → WR-ACCOUNT-NUMBER
+        - For customer reports: CUST-ID → WR-CUSTOMER-ID, CUST-TOTAL-BALANCE → WR-ACCOUNT-BALANCE
+
+        Report Formatting:
+        - Transforms work record data into fixed-position report lines using MOVE statements with specific column positions
+        - Formats numeric fields for display in reports
+        - Applies consistent spacing and alignment for report readability
+
+        Accumulator Updates:
+        - Maintains running totals in ACC-CUSTOMER-COUNT, ACC-ACCOUNT-COUNT, ACC-TRANSACTION-COUNT, and ACC-TOTAL-BALANCE
+        - Updates WS-TOTAL-CUSTOMERS, WS-TOTAL-ACCOUNTS, WS-TOTAL-TRANSACTIONS, and WS-TOTAL-BALANCE for summary reporting
+
+        Date and Time Processing:
+        - Captures current date and time using FUNCTION CURRENT-DATE and FUNCTION CURRENT-TIME
+        - Formats date and time information for report headers
+        ]]>
+    </DataTransformations>
+</DataFlowAndManipulation>
+
+
+
+</OverallProgramLogicAndFlow>
+
+
+
+<ProgramLogicAndFunctionality>
+
+<ProgramLogic1>
+     <![CDATA[
+     This rule governs the standardized formatting and content assignment for banking system report output lines. The rule operates by systematically extracting data from work files and positioning specific banking information at predetermined column locations within a fixed-width report record structure.
+
+The rule adapts its formatting behavior based on the type of report being generated. For account summary reports, it positions customer identification, account numbers, account types, customer names, current balances, and account status indicators at specific column ranges to create uniform account listings. Customer names are formatted by concatenating last and first names with comma separation, and all accounts receive a default open status designation.
+
+For transaction reports, the rule reformats the same output structure to display transaction identifiers, transaction types, originating accounts, destination accounts, transaction amounts, and processing status information at different column positions appropriate for transaction analysis.
+
+For customer reports, the rule configures the output to show customer identification, formatted customer names, account counts per customer, and total customer balances, while reserving space for geographic information fields that remain unpopulated in the current implementation.
+
+The rule ensures consistency across all report types by initializing the output record with blank spaces before populating specific field positions, maintaining a standard report line width, and applying uniform spacing and alignment. This standardization supports business operations by providing readable, consistently formatted reports that enable effective analysis of banking data across different functional areas.
+     ]]>
+</ProgramLogic1>
+
+<ProgramLogic2>
+     <![CDATA[
+     This rule implements a critical error handling and program status tracking mechanism for the banking report generation system. The rule establishes a program execution status indicator that begins in a successful state and monitors all file operations throughout the system initialization process.
+
+When the program starts, the execution status is set to indicate successful operation. During the file opening phase, the rule continuously monitors the status of five essential data files: the customer master file, account master file, transaction history file, temporary work file, and final report output file. Each file must be successfully opened before the program can proceed with report generation.
+
+If any file fails to open properly, the rule immediately triggers an error condition by setting the program status to indicate a critical failure state with a specific error code value of sixteen. Upon detecting this failure condition, the rule enforces an immediate program termination to prevent any further processing with incomplete or inaccessible data files.
+
+The rule also provides operational visibility by displaying the final program execution status in the processing summary at program completion. This allows system operators and calling programs to determine whether the report generation completed successfully or encountered critical errors during execution.
+
+This rule serves as a fundamental safety mechanism ensuring that the banking report generation system only operates when all required data sources are available and accessible, preventing the creation of incomplete or inaccurate financial reports that could impact business operations.
+     ]]>
+</ProgramLogic2>
+
+<ProgramLogic3>
+     <![CDATA[
+     This rule implements a comprehensive aggregation mechanism that calculates and maintains running totals of key banking metrics across the entire system for reporting and summary purposes. The rule operates by systematically counting and accumulating values as different types of banking records are processed during report generation activities.
+
+For customer metrics, the rule increments a customer counter each time a customer record is processed from the customer master file, providing a total count of all customers included in the reporting cycle. This ensures accurate customer population statistics are maintained across all report types.
+
+For account metrics, the rule performs dual calculations by incrementing an account counter for each account record processed while simultaneously accumulating the current balance amounts from those accounts. This provides both the total number of accounts in the system and the aggregate monetary value held across all customer accounts.
+
+For transaction metrics, the rule increments a transaction counter each time a transaction record is processed from the transaction file, maintaining a comprehensive count of all banking transactions that have occurred in the system.
+
+These accumulated totals serve multiple business purposes within the banking system. They populate standardized report footers that appear on all generated reports, providing consistent summary information regardless of the specific report type being produced. The totals also feed into processing summary displays that inform users about the scope and scale of data processed during each report generation cycle.
+
+The rule ensures that management and operational staff have access to key performance indicators and system-wide metrics that support decision-making processes, regulatory reporting requirements, and operational oversight activities. By maintaining these aggregated values consistently across different report types, the rule supports data integrity and provides a unified view of the banking system's overall activity and financial position.
+     ]]>
+</ProgramLogic3>
+
+<ProgramLogic4>
+     <![CDATA[
+     This rule implements a summary assignment process that transfers accumulated totals from working storage variables to report footer display variables. The rule takes three key business metrics that have been calculated during report processing - the total count of customers, the total count of accounts, and the total monetary balance across all accounts - and assigns these values to corresponding report footer variables for display purposes. This assignment ensures that the report footer section displays accurate summary statistics representing the complete scope of data processed during the banking system report generation, providing users with consolidated totals that reflect the overall business metrics across all customer accounts and transactions included in the report.
+     ]]>
+</ProgramLogic4>
+
+<ProgramLogic5>
+     <![CDATA[
+     This rule implements statistical calculation and aggregation logic for banking report generation. The rule processes account and transaction data to derive meaningful business metrics that provide insights into customer activity and account performance.
+
+     The rule operates by examining all transactions associated with a specific account, counting the total number of transactions to measure account activity levels. It categorizes transactions by type and accumulates monetary amounts accordingly - deposits are identified and summed to show total incoming funds, withdrawals are tracked to measure outgoing funds, and transfers are aggregated to reflect fund movement activities.
+
+     Additionally, the rule calculates total fees by summing all fee amounts charged across transactions for the account. The current account balance is captured from either the account record directly or from customer total balance information, depending on the type of report being generated.
+
+     These calculated statistics serve as key performance indicators that enable the banking system to generate comprehensive reports showing account activity patterns, transaction volumes, fee structures, and balance information. The aggregated data supports business decision-making by providing visibility into customer behavior, account utilization, and revenue generation through fees.
+
+     The rule ensures that all relevant financial metrics are properly calculated and made available for inclusion in various report formats, supporting regulatory compliance and business intelligence requirements.
+     ]]>
+</ProgramLogic5>
+
+<ProgramLogic6>
+     <![CDATA[
+     This rule implements a data initialization process that ensures accurate statistical reporting by resetting all accumulator variables to zero at the beginning of each report generation cycle. The rule establishes a clean starting state for financial and operational metrics by clearing eight distinct accumulator fields that track different aspects of banking operations.
+
+The rule resets customer counting mechanisms to zero, ensuring that each report begins with an accurate count of customer records processed. Account counting accumulators are similarly initialized to provide precise tracking of account records included in the current report cycle.
+
+Transaction counting variables are cleared to zero, establishing a fresh baseline for measuring the volume of transaction records processed during report generation. The rule also resets monetary accumulation fields, including total balance calculations that aggregate account balance amounts across all processed records.
+
+Financial transaction accumulators are initialized to zero for three specific transaction categories: deposits, withdrawals, and transfers. This ensures that each report accurately captures the monetary values associated with these transaction types without carrying forward amounts from previous report runs.
+
+Fee accumulation variables are reset to zero, providing a clean starting point for calculating total fee amounts charged across all transactions processed during the current report generation cycle.
+
+This initialization rule prevents data contamination between successive report runs and ensures that each generated report contains accurate, isolated statistics specific to the current processing cycle. The rule supports data integrity by establishing consistent starting conditions for all accumulator variables used in financial and operational reporting calculations.
+     ]]>
+</ProgramLogic6>
+
+
+
+</ProgramLogicAndFunctionality>
+
+
+
+<TheDataFlowAndDataDependencies>
+
+<DataFlow>
+<![CDATA[
+1. Input Data Sources:
+   - CUSTOMER.DAT: Indexed file containing customer records with customer ID as primary key
+   - ACCOUNT.DAT: Indexed file containing account records with account number as primary key  
+   - TRANSACTION.DAT: Indexed file containing transaction records with transaction ID as primary key
+
+2. Data Processing Flow:
+
+   a) Account Summary Report Flow:
+      - Reads all account records sequentially from ACCOUNT-FILE
+      - For each account, looks up corresponding customer information using ACCT-CUSTOMER-ID
+      - Scans all transactions to find those related to current account (matching TRANS-FROM-ACCOUNT or TRANS-TO-ACCOUNT)
+      - Accumulates transaction statistics: count, deposits, withdrawals, transfers, fees
+      - Transforms data into work record format with fields: WR-CUSTOMER-ID, WR-CUSTOMER-NAME (concatenated last, first), WR-ACCOUNT-NUMBER, WR-ACCOUNT-TYPE, WR-ACCOUNT-BALANCE, WR-TRANSACTION-COUNT, WR-TOTAL-DEPOSITS, WR-TOTAL-WITHDRAWALS, WR-TOTAL-TRANSFERS, WR-TOTAL-FEES, WR-LAST-ACTIVITY
+      - Writes transformed data to WORK.TMP file
+
+   b) Transaction Report Flow:
+      - Reads all transaction records sequentially from TRANSACTION-FILE
+      - For each transaction, looks up account information using TRANS-FROM-ACCOUNT
+      - Maps transaction data to work record fields: TRANS-ID to WR-CUSTOMER-ID, TRANS-TYPE to WR-ACCOUNT-TYPE, TRANS-FROM-ACCOUNT to WR-ACCOUNT-NUMBER, TRANS-TO-ACCOUNT to WR-CUSTOMER-NAME, TRANS-AMOUNT to WR-ACCOUNT-BALANCE, TRANS-STATUS to WR-LAST-ACTIVITY
+      - Writes mapped data to WORK.TMP file
+
+   c) Customer Report Flow:
+      - Reads all customer records sequentially from CUSTOMER-FILE
+      - For each customer, scans all accounts to find those belonging to customer (matching ACCT-CUSTOMER-ID)
+      - Counts customer accounts and accumulates total balance
+      - Transforms data: CUST-ID to WR-CUSTOMER-ID, concatenated customer name to WR-CUSTOMER-NAME, account count to WR-TRANSACTION-COUNT, customer total balance to WR-ACCOUNT-BALANCE, CUST-LAST-UPDATE to WR-LAST-ACTIVITY
+      - Writes transformed data to WORK.TMP file
+
+3. Output Data Generation:
+   - Reads processed data from WORK.TMP file
+   - Formats data into 132-character report lines based on report type
+   - Adds report headers with date, time, page numbers
+   - Writes formatted output to BANKRPT.RPT file
+   - Generates summary totals and footers
+
+4. Key Data Transformations:
+   - Customer names: Concatenated from CUST-LAST-NAME and CUST-FIRST-NAME with comma separator
+   - Numeric accumulations: Transaction amounts grouped by type (deposits, withdrawals, transfers)
+   - Date/time formatting: Current system date/time applied to report headers
+   - Field mapping: Different source fields mapped to common work record structure based on report type
+]]>
+</DataFlow>
+
+<DataDependency>
+<![CDATA[
+1. Primary Key Dependencies:
+   - Account processing depends on ACCT-NUMBER as primary key for indexed access
+   - Customer lookup depends on CUST-ID as primary key for indexed access
+   - Transaction processing depends on TRANS-ID as primary key for indexed access
+
+2. Foreign Key Relationships:
+   - ACCT-CUSTOMER-ID in account records must reference valid CUST-ID in customer records
+   - TRANS-FROM-ACCOUNT and TRANS-TO-ACCOUNT in transaction records should reference valid ACCT-NUMBER in account records
+   - Customer report account counting depends on matching ACCT-CUSTOMER-ID with CUST-ID
+
+3. Business Logic Dependencies:
+   - Transaction categorization depends on TRANS-TYPE values: 'DP' (deposits), 'WD' (withdrawals), 'TR' (transfers)
+   - Account balance calculations depend on ACCT-CURRENT-BALANCE field
+   - Customer total balance depends on CUST-TOTAL-BALANCE field
+   - Report totals depend on accumulation of individual record values
+
+4. File Processing Dependencies:
+   - Work file processing depends on successful creation and population during data extraction phase
+   - Report generation depends on work file being properly sorted and accessible
+   - All file operations depend on successful file status checks ('00' for success)
+
+5. Data Integrity Dependencies:
+   - Customer name concatenation depends on both CUST-LAST-NAME and CUST-FIRST-NAME being populated
+   - Transaction amount accumulation depends on TRANS-AMOUNT and TRANS-FEE-AMOUNT being numeric
+   - Account statistics depend on complete transaction history scan for each account
+   - Report formatting depends on fixed-length field positioning within 132-character report lines
+
+6. Temporal Dependencies:
+   - Report headers depend on current system date and time via FUNCTION CURRENT-DATE and FUNCTION CURRENT-TIME
+   - Last activity dates depend on ACCT-LAST-ACTIVITY and CUST-LAST-UPDATE fields
+   - Transaction processing depends on chronological transaction data
+
+7. Control Flow Dependencies:
+   - Report type selection (WS-REPORT-TYPE) determines which processing path is executed
+   - Page break logic depends on WS-LINE-COUNT vs WS-MAX-LINES-PER-PAGE comparison
+   - File processing loops depend on file status indicators for termination conditions
+]]>
+</DataDependency>
+
+
+
+
+
+</TheDataFlowAndDataDependencies>
+
+
+
+<DatabaseInformation>
+
+<DatabaseOverview>
+<![CDATA[
+N/A
+
+The program does not interact with any SQL databases or database tables. Instead, it works with indexed and sequential files in the file system:
+
+- CUSTOMER-FILE: Indexed file containing customer records with customer ID as the primary key
+- ACCOUNT-FILE: Indexed file containing account records with account number as the primary key  
+- TRANSACTION-FILE: Indexed file containing transaction records with transaction ID as the primary key
+- WORK-FILE: Sequential temporary file used for sorting and processing data during report generation
+- REPORT-FILE: Sequential output file containing the formatted reports
+
+The program uses COBOL file I/O operations (OPEN, READ, WRITE, CLOSE, START) to access these files rather than database connectivity methods.
+]]>
+</DatabaseOverview>
+
+
+
+<DatabaseSchema>
+<![CDATA[
+N/A
+]]>
+</DatabaseSchema>
+
+
+<SQLQueriesAndCommands>
+<![CDATA[
+N/A
+
+The REPORTGEN.cbl program does not contain any SQL statements, cursors, commands, or transaction logic. This program operates exclusively with COBOL file I/O operations using indexed and sequential files (CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE, WORK-FILE, and REPORT-FILE) rather than database tables. All data access is performed through standard COBOL READ, WRITE, START, and file positioning operations.
+]]>
+</SQLQueriesAndCommands>
+
+<DataFlow>
+<![CDATA[
+N/A
+
+The REPORTGEN.cbl program does not interact with database tables. The program's data flow is entirely file-based, processing data through COBOL indexed files (CUSTOMER.DAT, ACCOUNT.DAT, TRANSACTION.DAT) and sequential files (WORK.TMP, BANKRPT.RPT). There are no database retrieval, update, insert, deletion, batch processes, or real-time database interactions in this program.
+]]>
+</DataFlow>
+
+
+
+
+
+</DatabaseInformation>
+
+
+
+<ErrorAndAbendHandling>
+
+<OverallStrategy>
+<![CDATA[
+The REPORTGEN.cbl program implements a basic error handling strategy focused primarily on file operation failures. The overall approach is defensive programming with immediate termination upon critical errors. The program uses file status codes to detect file operation errors and implements a fail-fast strategy where any file access failure results in setting a return code of 16 and terminating the program execution. The error handling is centralized during the file opening phase, with minimal error recovery mechanisms throughout the rest of the program execution.
+]]>
+</OverallStrategy>
+
+<CommonErrorConditions>
+<![CDATA[
+The program is designed to handle the following common error conditions:
+
+1. File Access Errors - Failures when opening input files (CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE) for reading
+2. File Creation Errors - Failures when opening output files (WORK-FILE, REPORT-FILE) for writing
+3. File Status Errors - Non-zero file status codes indicating various file operation failures
+4. Record Not Found Conditions - Invalid key conditions when reading indexed files using START and READ operations
+5. End of File Conditions - Handled during sequential file processing loops
+6. User Input Validation - Invalid report type selections that don't match predefined options (AS, TR, CR, XX)
+]]>
+</CommonErrorConditions>
+
+<ErrorLoggingMechanisms>
+<![CDATA[
+The program does not implement formal error logging mechanisms. Error information is not written to log files, database tables, or external logging systems. The only error tracking mechanism is the WS-RETURN-CODE field which is set to 16 when file operation failures occur. This return code is displayed in the final program summary but no detailed error messages, timestamps, or error context information is captured or logged for later analysis.
+]]>
+</ErrorLoggingMechanisms>
+
+<UserNotificationsAndInterfaceHandling>
+<![CDATA[
+Error communication to users is minimal and consists of:
+
+1. Console Messages - Simple DISPLAY statements show "INVALID REPORT TYPE SELECTED" for incorrect user input
+2. Return Code Display - The final program summary displays the WS-RETURN-CODE value to indicate overall program success or failure
+3. Silent Failures - Most file operation errors result in silent program termination without specific error messages to the user
+4. Interactive Prompts - The program continues to prompt users for report type selection until a valid option is chosen or exit is selected
+5. No Detailed Error Messages - Users do not receive specific information about what went wrong when file operations fail
+]]>
+</UserNotificationsAndInterfaceHandling>
+
+
+
+</ErrorAndAbendHandling>
+
+
+
+<TheInputAndOutputProcessing>
+
+<InputRequirements>
+    <InputDataTypeAndSignificance>
+        <![CDATA[
+        The REPORTGEN program processes three primary input files:
+
+        1. CUSTOMER-FILE (CUSTOMER.DAT): An indexed file containing customer records with customer identification, personal information (name, address, contact details), account relationships, and audit information. This file is significant as it provides the customer master data needed for customer reports and linking accounts to customer names.
+
+        2. ACCOUNT-FILE (ACCOUNT.DAT): An indexed file containing account records with account numbers, types (checking, savings, loan, credit, investment), balances, limits, rates, features, and audit information. This file is critical for generating account summary reports and understanding account relationships.
+
+        3. TRANSACTION-FILE (TRANSACTION.DAT): An indexed file containing transaction records with transaction IDs, types (deposit, withdrawal, transfer, payment, fee, interest, adjustment), amounts, dates, descriptions, and audit information. This file is essential for transaction reporting and calculating account activity statistics.
+
+        4. User Input: Interactive menu selection where users choose report type:
+           - 'AS' for Account Summary Report
+           - 'TR' for Transaction Report  
+           - 'CR' for Customer Report
+           - 'XX' to exit the program
+
+        All input files use indexed organization with dynamic access mode, allowing both sequential and random access patterns for efficient data retrieval and processing.
+        ]]>
+    </InputDataTypeAndSignificance>
+    
+</InputRequirements>
+
+<OutputSpecifications>
+    <OutputPurposeAndDownstreamUsage>
+        <![CDATA[
+        The program generates three types of formatted reports:
+
+        1. Account Summary Report: Provides a comprehensive view of all accounts with customer information, account details, and current balances. Used by bank management for portfolio analysis, account monitoring, and customer relationship management.
+
+        2. Transaction Report: Lists all transactions with details including transaction IDs, types, account numbers, amounts, and status. Used for transaction monitoring, audit trails, regulatory reporting, and operational analysis.
+
+        3. Customer Report: Displays customer information with account counts and total balances. Used for customer relationship management, marketing analysis, and portfolio assessment.
+
+        All reports are written to REPORT-FILE (BANKRPT.RPT) as sequential output and can be printed, viewed, or processed by downstream reporting systems. The reports include summary statistics and totals for management reporting and reconciliation purposes.
+
+        Console output provides interactive menus, processing status messages, and summary statistics for operational monitoring and user feedback.
+        ]]>
+    </OutputPurposeAndDownstreamUsage>
+    <OutputFormatAndStructure>
+        <FormattingRules>
+            <![CDATA[
+            Report Formatting Standards:
+            - Fixed-width format with 132-character record length
+            - Page-based output with headers repeated on each page (60 lines maximum per page)
+            - Consistent header structure including system name, date, time, and page numbers
+            - Column-aligned data presentation with appropriate spacing
+            - Numeric fields right-justified, text fields left-justified
+            - Balance amounts formatted with implied decimal positions (9(12)V99)
+            - Date fields in 8-character format (YYYYMMDD)
+            - Status codes and types in abbreviated format (2-character codes)
+
+            Console Output Formatting:
+            - Menu options clearly labeled with descriptive text
+            - Processing status messages with clear indicators
+            - Summary statistics with labeled totals
+            - Error messages with descriptive text
+            - Consistent spacing and alignment for readability
+            ]]>
+        </FormattingRules>
+        <Structure>
+            <![CDATA[
+            Report File Structure (BANKRPT.RPT):
+            - Sequential organization, 132-character fixed-length records
+            - Standard report headers on each page:
+              * Line 1: Centered "BANKING SYSTEM REPORTS" title
+              * Line 2: Date and time stamps
+              * Line 3: Page number
+              * Line 4: Blank separator line
+
+            Account Summary Report Layout:
+            - Report-specific header with column titles
+            - Data lines: Customer ID (10), Account Number (16), Type (2), Customer Name (40), Balance (12), Status (8)
+            - Footer with totals: Total Customers, Total Accounts, Total Balance
+
+            Transaction Report Layout:
+            - Report-specific header with column titles  
+            - Data lines: Transaction ID (20), Type (2), From Account (16), To Account (16), Amount (12), Status (8)
+            - Footer with transaction totals
+
+            Customer Report Layout:
+            - Report-specific header with column titles
+            - Data lines: Customer ID (10), Customer Name (30), City (25), State (2), ZIP (10), Account Count (5), Total Balance (12)
+            - Footer with customer and account totals
+
+            Work File Structure (WORK.TMP):
+            - Sequential temporary file for sorting and processing
+            - Fixed record layout with customer ID, name, account details, balances, and statistics
+            - Used internally for data preparation before report generation
+            ]]>
+        </Structure>
+    </OutputFormatAndStructure>
+</OutputSpecifications>
+
+<ErrorHandling>
+    <InputDataErrorsHandling>
+        <![CDATA[
+        File Access Error Handling:
+        - File open failures result in immediate program termination with return code 16
+        - File status codes are checked after each file operation
+        - INVALID KEY conditions are handled gracefully during record reads
+        - Missing customer records during account processing result in blank customer names rather than program failure
+        - END-OF-FILE conditions are properly handled to exit processing loops
+
+        Data Integrity Error Handling:
+        - START statement failures are handled with INVALID KEY clauses, allowing processing to continue
+        - Sequential read operations include comprehensive AT END handling
+        - Record not found conditions during lookups are managed without program termination
+
+        User Input Error Handling:
+        - Invalid menu selections display error messages and re-prompt for valid input
+        - Menu processing continues until valid selection or exit command
+        - No validation is performed on the actual data content within records, assuming properly formatted input files
+
+        The program does not include recovery mechanisms for corrupted data or partial file reads, relying on the assumption that input files are properly maintained and formatted according to the copybook specifications.
+        ]]>
+    </InputDataErrorsHandling>
+    <OutputErrorsHandling>
+        <![CDATA[
+        Output File Error Handling:
+        - Report file and work file creation failures result in immediate program termination with return code 16
+        - File status is checked after opening output files
+        - Write operations assume successful completion without explicit error checking
+        - File close operations are performed during cleanup without status verification
+
+        Report Generation Error Handling:
+        - Page overflow is managed through line counting and automatic page breaks
+        - Header generation is repeated as needed for new pages
+        - Report formatting assumes sufficient space for all data elements
+        - No validation is performed on report content accuracy or completeness
+
+        Console Output Error Handling:
+        - Display operations assume successful completion
+        - No error handling for console output failures
+        - User interaction assumes proper terminal/console functionality
+
+        Recovery Procedures:
+        - Program termination with appropriate return codes for critical errors
+        - Cleanup procedures ensure all files are closed before program exit
+        - No automatic retry mechanisms for failed operations
+        - Error conditions result in immediate program termination rather than attempting recovery
+
+        The program follows a fail-fast approach where critical errors cause immediate termination rather than attempting to continue with potentially corrupted or incomplete processing.
+        ]]>
+    </OutputErrorsHandling>
+</ErrorHandling>
+
+
+
+
+
+</TheInputAndOutputProcessing>
+
+
+
+<IntegrationInformation>
+
+<IntegrationOverview>
+    <![CDATA[
+    No CICS, IMS transaction system, MQ or 3rd party integration systems are found in the REPORTGEN.cbl program. The program operates as a standalone batch report generation utility that processes local indexed files (CUSTOMER.DAT, ACCOUNT.DAT, TRANSACTION.DAT) and produces sequential output files (WORK.TMP, BANKRPT.RPT) without any external system integration.
+    ]]>
+    <PurposeOfIntegration>
+        <![CDATA[
+        N/A
+        ]]>
+    </PurposeOfIntegration>
+    <IntegrationInteractions>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationInteractions>
+</IntegrationOverview>
+<IntegrationType>
+    <![CDATA[
+    N/A
+    ]]>
+</IntegrationType>
+<InteractedExternalSystems>
+    <![CDATA[
+    N/A
+    ]]>
+</InteractedExternalSystems>
+<ExternalSystemIntegration>
+    <SystemType>
+        <![CDATA[
+        N/A
+        ]]>
+    </SystemType>
+    <TechStack>
+        <![CDATA[
+        N/A
+        ]]>
+    </TechStack>
+    <IntegrationRoleOfExternalSystem>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationRoleOfExternalSystem>
+</ExternalSystemIntegration>
+<ExternalSystemDataFlow>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemDataFlow>
+<ExternalSystemInterface>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemInterface>
+
+
+
+
+
+</IntegrationInformation>
+
+
+
+<ScreenDocumentation>
+
+This program does not have any screen.
+
+</ScreenDocumentation>
+
+
+
+<ProgramsCalled>
+
+<ApplicationPrograms>
+N/A
+</ApplicationPrograms>
+<SystemPrograms>
+N/A
+</SystemPrograms>
+<MissingPrograms>
+N/A
+</MissingPrograms>
+
+</ProgramsCalled>
+
+</Documentation>

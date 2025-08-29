@@ -1,0 +1,974 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Documentation>
+
+
+<HighLevelOverviewOfThisProgram>
+
+<ProgramName>
+<![CDATA[
+INTCALC
+]]>
+</ProgramName>
+
+<MainPurpose>
+<![CDATA[
+The INTCALC program calculates interest for eligible bank accounts. It processes account records from a sequential file, validates accounts for interest eligibility based on account status, balance, and account type, then computes interest amounts using predefined parameters such as interest rate, days since last interest calculation, and minimum interest thresholds.
+]]>
+</MainPurpose>
+
+<BusinessContext>
+<![CDATA[
+This program operates within the banking and financial services domain as part of the account management and interest processing workflow. It supports the bank's periodic interest calculation operations, typically run on a scheduled basis to update customer accounts with earned interest. The program ensures that only active savings and investment accounts with positive balances receive appropriate interest calculations according to business rules.
+]]>
+</BusinessContext>
+
+<KeyFeatures>
+<![CDATA[
+1. Account File Processing: Reads and processes account records sequentially from the ACCOUNT.DAT file
+2. Account Validation: Validates accounts for interest eligibility based on account status (active), account type (savings or investment), and positive balance requirements
+3. Interest Calculation: Computes interest amounts using configurable parameters including interest rate (5%), calculation period (30 days), and minimum interest threshold ($0.01)
+4. Error Handling: Tracks and reports processing errors and successful calculations
+5. Summary Reporting: Provides comprehensive processing statistics including total accounts processed, successful calculations, errors encountered, and total interest calculated
+6. Balance Conversion: Converts stored balance values by dividing by 100 to handle decimal precision
+]]>
+</KeyFeatures>
+
+<InputOutput>
+<![CDATA[
+Input Tables:
+N/A
+
+Output Tables:
+N/A
+
+Input Files:
+1. ACCOUNT-FILE: Contains account records with customer information including account number, customer ID, name, account type, current balance, status, and open date. The program reads this file sequentially to process interest calculations for eligible accounts.
+
+Output Files:
+N/A
+
+Miscellaneous Input:
+1. Current Date: System-generated current date used for processing timestamp and display purposes during interest calculation processing
+
+Miscellaneous Output:
+1. Processing Messages: Console display messages showing program status, account processing details, and validation results throughout the execution
+2. Summary Report: Final processing statistics displayed to console including total accounts processed, successful calculations, error count, and total interest calculated
+]]>
+</InputOutput>
+
+<Integration>
+<![CDATA[
+This program operates as a standalone batch processing application and does not integrate with external systems. It functions independently to process account interest calculations using local file resources.
+]]>
+</Integration>
+
+
+
+</HighLevelOverviewOfThisProgram>
+
+
+
+<OverallProgramLogicAndFlow>
+
+<FlowchartRepresentation>
+<![CDATA[
+digraph G {
+    node [shape=oval, style=filled, fillcolor=lightgray];
+    
+    "PROCEDURE DIVISION" [label="PROCEDURE DIVISION\nProgram entry point"];
+    "MAIN-PROGRAM" [label="MAIN-PROGRAM\nMain control flow"];
+    "INITIALIZATION" [label="INITIALIZATION\nInitialize system and open files"];
+    "OPEN-FILES" [label="OPEN-FILES\nOpen account file for I-O"];
+    "PROCESS-INTEREST" [label="PROCESS-INTEREST\nProcess all accounts for interest calculation"];
+    "READ-ALL-ACCOUNTS" [label="READ-ALL-ACCOUNTS\nRead and process each account record"];
+    "PROCESS-ACCOUNT-INTEREST" [label="PROCESS-ACCOUNT-INTEREST\nValidate and calculate interest for single account"];
+    "VALIDATE-ACCOUNT-FOR-INTEREST" [label="VALIDATE-ACCOUNT-FOR-INTEREST\nValidate account eligibility"];
+    "VALIDATE-ACCOUNT-STATUS" [label="VALIDATE-ACCOUNT-STATUS\nCheck if account status is open"];
+    "VALIDATE-BALANCE-ELIGIBILITY" [label="VALIDATE-BALANCE-ELIGIBILITY\nCheck if balance is positive"];
+    "VALIDATE-ACCOUNT-TYPE" [label="VALIDATE-ACCOUNT-TYPE\nCheck if account type is SV or IN"];
+    "CALCULATE-INTEREST" [label="CALCULATE-INTEREST\nCalculate interest amount"];
+    "DISPLAY-SUMMARY" [label="DISPLAY-SUMMARY\nDisplay processing summary"];
+    "CLEANUP" [label="CLEANUP\nCleanup and close files"];
+    "CLOSE-FILES" [label="CLOSE-FILES\nClose account file"];
+    "END" [label="END\nProgram termination"];
+    
+    "PROCEDURE DIVISION" -> "MAIN-PROGRAM";
+    "MAIN-PROGRAM" -> "INITIALIZATION";
+    "INITIALIZATION" -> "OPEN-FILES";
+    "OPEN-FILES" -> "PROCESS-INTEREST" [label="if file opens successfully"];
+    "OPEN-FILES" -> "END" [label="if file open fails"];
+    "PROCESS-INTEREST" -> "READ-ALL-ACCOUNTS";
+    "READ-ALL-ACCOUNTS" -> "PROCESS-ACCOUNT-INTEREST" [label="for each account record"];
+    "READ-ALL-ACCOUNTS" -> "DISPLAY-SUMMARY" [label="when end of file reached"];
+    "PROCESS-ACCOUNT-INTEREST" -> "VALIDATE-ACCOUNT-FOR-INTEREST";
+    "VALIDATE-ACCOUNT-FOR-INTEREST" -> "VALIDATE-ACCOUNT-STATUS";
+    "VALIDATE-ACCOUNT-STATUS" -> "VALIDATE-BALANCE-ELIGIBILITY";
+    "VALIDATE-BALANCE-ELIGIBILITY" -> "VALIDATE-ACCOUNT-TYPE";
+    "VALIDATE-ACCOUNT-TYPE" -> "CALCULATE-INTEREST" [label="if all validations pass"];
+    "VALIDATE-ACCOUNT-TYPE" -> "READ-ALL-ACCOUNTS" [label="if any validation fails"];
+    "CALCULATE-INTEREST" -> "READ-ALL-ACCOUNTS";
+    "DISPLAY-SUMMARY" -> "CLEANUP";
+    "CLEANUP" -> "CLOSE-FILES";
+    "CLOSE-FILES" -> "END";
+}
+]]>
+</FlowchartRepresentation>
+
+
+
+<ProgramStructureAndModules>
+    <MajorFunctionality>
+        <![CDATA[
+        The INTCALC program contains the following major modules within the PROCEDURE DIVISION, all of which are paragraphs (no SECTION keyword is present):
+
+        1. MAIN-PROGRAM (paragraph): This is the main control paragraph that orchestrates the entire program execution. It performs initialization, processes interest calculations, performs cleanup, and terminates the program using STOP RUN.
+
+        2. INITIALIZATION (paragraph): This paragraph sets up the program environment by moving the current date to WS-CURRENT-DATE using FUNCTION CURRENT-DATE, performing file opening operations, and displaying a startup message.
+
+        3. OPEN-FILES (paragraph): This paragraph opens the ACCOUNT-FILE in I-O mode and checks the file status. If the file cannot be opened (ACCOUNT-STATUS not equal to '00'), it displays an error message, sets the return code to 16, and terminates the program with STOP RUN.
+
+        4. PROCESS-INTEREST (paragraph): This paragraph controls the interest calculation process by displaying processing messages, reading all accounts, and displaying the final summary.
+
+        5. READ-ALL-ACCOUNTS (paragraph): This paragraph implements a loop using PERFORM UNTIL to read through all records in the ACCOUNT-FILE sequentially. It continues until ACCOUNT-STATUS is not equal to '00', processing each account record for interest calculation.
+
+        6. PROCESS-ACCOUNT-INTEREST (paragraph): This paragraph processes individual account records by moving the file record to temporary storage, displaying account details, validating the account for interest eligibility, and either calculating interest or incrementing error counts based on validation results.
+
+        7. VALIDATE-ACCOUNT-FOR-INTEREST (paragraph): This paragraph coordinates the validation process by performing three separate validation procedures for account status, balance eligibility, and account type.
+
+        8. VALIDATE-ACCOUNT-STATUS (paragraph): This paragraph uses an IF statement to check if the account status is 'O' (Open) and sets the VAL-ACCOUNT-ACTIVE flag accordingly.
+
+        9. VALIDATE-BALANCE-ELIGIBILITY (paragraph): This paragraph converts the account balance by dividing by 100 and uses an IF statement to check if the converted balance is greater than 0, setting the VAL-BALANCE-ELIGIBLE flag.
+
+        10. VALIDATE-ACCOUNT-TYPE (paragraph): This paragraph uses an EVALUATE statement to check if the account type is 'SV' (Savings) or 'IN' (Investment), setting the VAL-ACCOUNT-TYPE flag with WHEN conditions for valid types and WHEN OTHER for invalid types.
+
+        11. CALCULATE-INTEREST (paragraph): This paragraph computes the interest amount using a formula that considers the converted balance, interest rate, and time factors. It includes an IF statement to set interest to 0 if below the minimum threshold and adds the calculated interest to the total.
+
+        12. DISPLAY-SUMMARY (paragraph): This paragraph displays the processing results including total accounts processed, successful calculations, errors encountered, and total interest calculated.
+
+        13. CLEANUP (paragraph): This paragraph performs final cleanup operations by closing files and displaying a completion message.
+
+        14. CLOSE-FILES (paragraph): This paragraph closes the ACCOUNT-FILE to properly release system resources.
+        ]]>
+    </MajorFunctionality>
+    <ModulesContributeToProgramObjective>
+        <![CDATA[
+        Each module contributes to the program's overall objective of calculating interest for eligible bank accounts:
+
+        MAIN-PROGRAM serves as the central coordinator, ensuring proper program flow from start to finish and providing a clean termination point with STOP RUN.
+
+        INITIALIZATION and OPEN-FILES establish the necessary environment and file access required for processing, with error handling to prevent processing with inaccessible data files.
+
+        PROCESS-INTEREST acts as the main processing controller, orchestrating the reading of account data and presentation of results.
+
+        READ-ALL-ACCOUNTS implements the core file processing loop, ensuring all account records are examined for interest calculation eligibility.
+
+        PROCESS-ACCOUNT-INTEREST serves as the record-level processor, handling individual account validation and interest calculation decisions while maintaining processing statistics.
+
+        The validation modules (VALIDATE-ACCOUNT-FOR-INTEREST, VALIDATE-ACCOUNT-STATUS, VALIDATE-BALANCE-ELIGIBILITY, VALIDATE-ACCOUNT-TYPE) work together to ensure only appropriate accounts receive interest calculations, implementing business rules for account eligibility.
+
+        CALCULATE-INTEREST performs the actual mathematical computation using the specified interest rate (5%), time period (30 days), and minimum interest threshold, contributing to the program's core financial calculation objective.
+
+        DISPLAY-SUMMARY provides transparency and audit capability by showing processing statistics and total interest calculated.
+
+        CLEANUP and CLOSE-FILES ensure proper resource management and system cleanup, preventing file locks and resource leaks.
+        ]]>
+    </ModulesContributeToProgramObjective>
+    <ModuleDependencies>
+        <![CDATA[
+        The modules exhibit clear hierarchical dependencies and sequential execution patterns:
+
+        MAIN-PROGRAM has direct dependencies on INITIALIZATION, PROCESS-INTEREST, and CLEANUP, executing them in sequence using PERFORM statements.
+
+        INITIALIZATION depends on OPEN-FILES to establish file access before processing can begin.
+
+        OPEN-FILES has a conditional dependency that can terminate the program using STOP RUN if file access fails, bypassing all subsequent processing.
+
+        PROCESS-INTEREST depends on READ-ALL-ACCOUNTS for data processing and DISPLAY-SUMMARY for results presentation.
+
+        READ-ALL-ACCOUNTS has a dependency on PROCESS-ACCOUNT-INTEREST, calling it for each successfully read record within its PERFORM UNTIL loop.
+
+        PROCESS-ACCOUNT-INTEREST depends on VALIDATE-ACCOUNT-FOR-INTEREST for eligibility determination and conditionally depends on CALCULATE-INTEREST based on validation results using IF statement logic.
+
+        VALIDATE-ACCOUNT-FOR-INTEREST has dependencies on three validation modules: VALIDATE-ACCOUNT-STATUS, VALIDATE-BALANCE-ELIGIBILITY, and VALIDATE-ACCOUNT-TYPE, executing them in sequence.
+
+        The three individual validation modules (VALIDATE-ACCOUNT-STATUS, VALIDATE-BALANCE-ELIGIBILITY, VALIDATE-ACCOUNT-TYPE) operate independently but their results are collectively evaluated in PROCESS-ACCOUNT-INTEREST.
+
+        CALCULATE-INTEREST depends on the successful completion of all validation modules, as it is only executed when all validation flags are set to 'Y'.
+
+        CLEANUP depends on CLOSE-FILES for proper file closure and resource cleanup.
+
+        The program exhibits strong sequential dependencies where failure at critical points (file opening, validation) affects the execution path through conditional statements and potential early termination with STOP RUN.
+        ]]>
+    </ModuleDependencies>
+</ProgramStructureAndModules>
+
+<ControlFlowAndLogic>
+    <ControlFlowExplanation>
+        <![CDATA[
+        The INTCALC program follows a sequential control flow with the following execution sequence:
+
+        1. **Main Program Entry**: The program starts at MAIN-PROGRAM paragraph which performs three sequential operations:
+           - PERFORM INITIALIZATION
+           - PERFORM PROCESS-INTEREST  
+           - PERFORM CLEANUP
+           - STOP RUN
+
+        2. **Initialization Phase**: The INITIALIZATION paragraph executes:
+           - Moves current date to WS-CURRENT-DATE using FUNCTION CURRENT-DATE
+           - Performs OPEN-FILES paragraph
+           - Displays startup message
+
+        3. **File Opening**: The OPEN-FILES paragraph:
+           - Opens ACCOUNT-FILE in I-O mode
+           - Contains conditional logic that checks ACCOUNT-STATUS
+           - If file opening fails (status not '00'), displays error and terminates program with return code 16
+
+        4. **Interest Processing Phase**: The PROCESS-INTEREST paragraph:
+           - Displays processing messages and current date
+           - Performs READ-ALL-ACCOUNTS paragraph
+           - Performs DISPLAY-SUMMARY paragraph
+
+        5. **Account Reading Loop**: The READ-ALL-ACCOUNTS paragraph implements a file processing loop:
+           - Initializes FILE-ACCOUNT-RECORD to LOW-VALUES
+           - Uses PERFORM UNTIL loop that continues while ACCOUNT-STATUS = '00'
+           - Within the loop, executes READ ACCOUNT-FILE with AT END and NOT AT END conditions
+           - For each successful read, performs PROCESS-ACCOUNT-INTEREST paragraph
+
+        6. **Individual Account Processing**: The PROCESS-ACCOUNT-INTEREST paragraph:
+           - Moves FILE-ACCOUNT-RECORD to TEMP-ACCOUNT-RECORD
+           - Displays account information
+           - Performs VALIDATE-ACCOUNT-FOR-INTEREST paragraph
+           - Contains conditional logic to check validation flags and either calculate interest or count errors
+           - Increments total account counter
+
+        7. **Account Validation**: The VALIDATE-ACCOUNT-FOR-INTEREST paragraph performs three validation steps:
+           - VALIDATE-ACCOUNT-STATUS
+           - VALIDATE-BALANCE-ELIGIBILITY  
+           - VALIDATE-ACCOUNT-TYPE
+
+        8. **Interest Calculation**: The CALCULATE-INTEREST paragraph:
+           - Computes interest amount using balance, rate, and time factors
+           - Applies minimum interest threshold logic
+           - Adds calculated interest to total
+
+        9. **Summary Display**: The DISPLAY-SUMMARY paragraph outputs processing statistics
+
+        10. **Cleanup Phase**: The CLEANUP paragraph:
+            - Performs CLOSE-FILES paragraph
+            - Displays completion message
+
+        The program uses a structured approach with no complex nested control structures, maintaining a clear linear flow with single-level conditional branching.
+        ]]>
+    </ControlFlowExplanation>
+</ControlFlowAndLogic>
+
+
+
+<DecisionPointsAndConditionalLogic>
+    <MajorDecisionPoints>
+        <![CDATA[
+        The program contains several key decision points that control the flow of execution:
+
+        1. **File Opening Validation** (OPEN-FILES paragraph):
+           - Decision point: IF ACCOUNT-STATUS NOT = '00'
+           - Determines whether the program can proceed or must terminate
+
+        2. **File Reading Loop Control** (READ-ALL-ACCOUNTS paragraph):
+           - Decision point: PERFORM UNTIL ACCOUNT-STATUS NOT = '00'
+           - Controls the main processing loop continuation
+
+        3. **End of File Detection** (READ-ALL-ACCOUNTS paragraph):
+           - Decision point: AT END vs NOT AT END in READ statement
+           - Determines whether to exit the loop or process the record
+
+        4. **Account Eligibility for Interest** (PROCESS-ACCOUNT-INTEREST paragraph):
+           - Decision point: IF VAL-ACCOUNT-ACTIVE = 'Y' AND VAL-BALANCE-ELIGIBLE = 'Y' AND VAL-ACCOUNT-TYPE = 'Y'
+           - Determines whether to calculate interest or count as error
+
+        5. **Account Status Validation** (VALIDATE-ACCOUNT-STATUS paragraph):
+           - Decision point: IF TEMP-ACCT-STATUS = 'O'
+           - Determines if account is active
+
+        6. **Balance Eligibility Check** (VALIDATE-BALANCE-ELIGIBILITY paragraph):
+           - Decision point: IF CONVERTED-BALANCE > 0
+           - Determines if account has positive balance for interest calculation
+
+        7. **Account Type Validation** (VALIDATE-ACCOUNT-TYPE paragraph):
+           - Decision point: EVALUATE TEMP-ACCT-TYPE with WHEN 'SV' WHEN 'IN' vs WHEN OTHER
+           - Determines if account type is eligible for interest
+
+        8. **Minimum Interest Threshold** (CALCULATE-INTEREST paragraph):
+           - Decision point: IF CP-INTEREST-AMOUNT < CP-MINIMUM-INTEREST
+           - Determines whether to apply calculated interest or set to zero
+        ]]>
+    </MajorDecisionPoints>
+    <DecisionPointsConditionsRulesExplain>
+        <![CDATA[
+        Each decision point follows specific business rules and conditions:
+
+        **File Opening Validation Rules**:
+        - Condition: ACCOUNT-STATUS must equal '00' for successful file opening
+        - Impact: If condition fails, program terminates immediately with return code 16
+        - Purpose: Ensures data file is accessible before processing begins
+
+        **File Reading Loop Rules**:
+        - Condition: Loop continues while ACCOUNT-STATUS equals '00'
+        - Impact: Controls the main processing cycle for all account records
+        - Purpose: Processes each record in the sequential file until end-of-file
+
+        **End of File Handling Rules**:
+        - Condition: AT END condition triggers when no more records exist
+        - Impact: Causes loop exit and proceeds to summary display
+        - Purpose: Graceful handling of file completion
+
+        **Account Interest Eligibility Rules**:
+        - Condition: All three validation flags (VAL-ACCOUNT-ACTIVE, VAL-BALANCE-ELIGIBLE, VAL-ACCOUNT-TYPE) must be 'Y'
+        - Impact: Determines whether account qualifies for interest calculation
+        - Purpose: Ensures only appropriate accounts receive interest calculations
+
+        **Account Status Validation Rules**:
+        - Condition: TEMP-ACCT-STATUS must equal 'O' (Open)
+        - Impact: Sets VAL-ACCOUNT-ACTIVE flag to 'Y' or 'N'
+        - Purpose: Excludes closed or inactive accounts from interest calculations
+
+        **Balance Eligibility Rules**:
+        - Condition: CONVERTED-BALANCE must be greater than 0
+        - Impact: Sets VAL-BALANCE-ELIGIBLE flag based on positive balance
+        - Purpose: Ensures only accounts with positive balances earn interest
+
+        **Account Type Rules**:
+        - Condition: TEMP-ACCT-TYPE must be 'SV' (Savings) or 'IN' (Investment)
+        - Impact: Sets VAL-ACCOUNT-TYPE flag for eligible account types
+        - Purpose: Restricts interest calculations to savings and investment accounts only
+
+        **Minimum Interest Threshold Rules**:
+        - Condition: CP-INTEREST-AMOUNT must be greater than or equal to CP-MINIMUM-INTEREST (0.01)
+        - Impact: Sets interest amount to zero if below minimum threshold
+        - Purpose: Implements business rule to avoid processing very small interest amounts
+
+        These decision points work together to ensure that interest is calculated only for open savings or investment accounts with positive balances that meet minimum interest thresholds, while maintaining accurate counts of successful and failed processing attempts.
+        ]]>
+    </DecisionPointsConditionsRulesExplain>
+</DecisionPointsAndConditionalLogic>
+
+<DataFlowAndManipulation>
+    <DataFlow>
+        <![CDATA[
+        The INTCALC program processes interest calculations for bank accounts through the following data flow:
+
+        1. File Opening and Initialization:
+           - Opens ACCOUNT-FILE (../../data/ACCOUNT.DAT) in I-O mode for sequential access
+           - Initializes working variables including counters and totals
+           - Sets current date using FUNCTION CURRENT-DATE
+
+        2. Sequential File Reading:
+           - Reads ACCOUNT-FILE sequentially, processing each 91-character record
+           - Each FILE-ACCOUNT-RECORD is moved to TEMP-ACCOUNT-RECORD structure for processing
+           - The temporary record structure breaks down the 91-character record into:
+             * TEMP-ACCT-NUMBER (16 characters)
+             * TEMP-ACCT-CUSTOMER-ID (10 characters) 
+             * TEMP-ACCT-NAME (40 characters)
+             * TEMP-ACCT-TYPE (2 characters)
+             * TEMP-ACCT-CURRENT-BALANCE (14 digits)
+             * TEMP-ACCT-STATUS (1 character)
+             * TEMP-ACCT-OPEN-DATE (8 characters)
+
+        3. Account Validation Process:
+           - Validates account status (must be 'O' for open)
+           - Validates account type (must be 'SV' for savings or 'IN' for investment)
+           - Validates balance eligibility (converted balance must be greater than 0)
+
+        4. Interest Calculation and Accumulation:
+           - For eligible accounts, calculates interest based on balance, rate, and time period
+           - Accumulates total interest in WS-TOTAL-INTEREST
+           - Maintains counters for successful calculations and errors
+
+        5. Summary Reporting:
+           - Displays processing statistics including total accounts, successful calculations, errors, and total interest
+           - Closes the ACCOUNT-FILE upon completion
+
+        The program processes the ACCOUNT-FILE dataset listed in the DatasetContextContent, reading account records sequentially and performing interest calculations on eligible accounts.
+        ]]>
+    </DataFlow>
+    <DataTransformations>
+        <![CDATA[
+        The program performs several key data transformations and calculations:
+
+        1. Balance Conversion:
+           - Converts TEMP-ACCT-CURRENT-BALANCE (14-digit integer) to CONVERTED-BALANCE (decimal format with 2 decimal places)
+           - Uses division by 100 to convert from cents to dollars: COMPUTE CONVERTED-BALANCE = TEMP-ACCT-CURRENT-BALANCE / 100
+
+        2. Interest Calculation Formula:
+           - Applies compound interest calculation: CP-INTEREST-AMOUNT = CONVERTED-BALANCE * (CP-INTEREST-RATE / 100) * (CP-DAYS-SINCE-LAST-INT / CP-DAYS-IN-YEAR)
+           - Uses predefined parameters:
+             * CP-INTEREST-RATE: 0.05 (5% annual rate)
+             * CP-DAYS-SINCE-LAST-INT: 30 days
+             * CP-DAYS-IN-YEAR: 365 days
+             * CP-MINIMUM-INTEREST: 0.01 (minimum threshold)
+
+        3. Minimum Interest Threshold Application:
+           - If calculated interest is below CP-MINIMUM-INTEREST (0.01), sets CP-INTEREST-AMOUNT to 0
+           - This prevents processing of very small interest amounts
+
+        4. Data Validation Transformations:
+           - Account status validation: Sets VAL-ACCOUNT-ACTIVE to 'Y' if TEMP-ACCT-STATUS = 'O'
+           - Account type validation: Sets VAL-ACCOUNT-TYPE to 'Y' for account types 'SV' or 'IN'
+           - Balance eligibility: Sets VAL-BALANCE-ELIGIBLE to 'Y' if CONVERTED-BALANCE > 0
+
+        5. Accumulation Operations:
+           - Adds calculated interest to WS-TOTAL-INTEREST for running total
+           - Increments WS-SUCCESS-COUNT for successful calculations
+           - Increments WS-ERROR-COUNT for failed validations
+           - Increments WS-TOTAL-ACCOUNTS for all processed records
+
+        The transformations convert raw account data from the ACCOUNT-FILE dataset into calculated interest amounts, applying business rules for account eligibility and minimum interest thresholds.
+        ]]>
+    </DataTransformations>
+</DataFlowAndManipulation>
+
+
+
+</OverallProgramLogicAndFlow>
+
+
+
+<ProgramLogicAndFunctionality>
+
+<ProgramLogic1>
+     <![CDATA[
+     This rule establishes a temporal reference point for the interest calculation process by capturing the current system date at the moment of program execution. The rule serves as a foundational timestamp mechanism that records when the batch processing operation was initiated, creating an essential audit trail for financial operations. This date assignment occurs during the initialization phase of the program and provides a consistent temporal context that applies to all subsequent interest calculations performed during that execution cycle. The captured date value becomes part of the processing documentation and supports regulatory compliance requirements by establishing a clear record of when financial calculations were performed. This rule represents a structural assertion that defines the temporal framework within which all interest processing activities are conducted.
+     ]]>
+</ProgramLogic1>
+
+<ProgramLogic2>
+     <![CDATA[
+     This rule establishes a three-part qualification framework that determines which customer accounts are eligible to receive interest calculations. The rule operates as a gatekeeper by evaluating each account against specific business criteria before allowing interest processing to proceed.
+
+The first qualification criterion requires that accounts must be in an active operational state, indicated by an open status code. Only accounts that are currently open and operational are considered eligible for interest accrual, ensuring that dormant or closed accounts do not receive interest payments.
+
+The second criterion mandates that accounts must maintain a positive monetary balance to qualify for interest calculation. This ensures that only accounts with actual funds on deposit are eligible to earn interest, preventing interest calculations on accounts with zero or negative balances.
+
+The third criterion restricts interest calculations to specific account product types, specifically savings and investment accounts. This limitation ensures that interest processing only applies to account types that are designed to earn interest as part of their core product features, excluding other account types such as checking or loan accounts that may not be intended to accrue interest.
+
+All three qualification criteria must be satisfied simultaneously for an account to be deemed eligible for interest calculation. If any single criterion fails, the account is excluded from interest processing. This comprehensive validation approach ensures that interest calculations are applied only to appropriate accounts that meet all business requirements for interest-bearing products.
+     ]]>
+</ProgramLogic2>
+
+<ProgramLogic3>
+     <![CDATA[
+     This rule implements a financial interest calculation system that derives interest amounts for eligible bank accounts. The rule first converts account balances from their stored format (typically in cents) to standard dollar amounts by dividing by 100. It then calculates interest earnings using a time-proportional formula that multiplies the converted balance by an annual interest rate and adjusts for the specific time period since the last interest calculation. The calculation follows standard banking practices where interest is computed as a percentage of the principal balance, prorated for the actual number of days elapsed relative to a full year. This derivation rule ensures that account holders receive appropriate interest compensation based on their account balance, the established interest rate, and the time their money has been on deposit since the previous interest calculation cycle.
+     ]]>
+</ProgramLogic3>
+
+<ProgramLogic4>
+     <![CDATA[
+     This rule calculates and accumulates the total interest amount earned across all qualifying customer accounts during a processing cycle. The rule processes each account record sequentially and applies a compound validation to determine eligibility: the account must have an active status, maintain a positive balance, and be classified as either a savings or investment account type. For accounts meeting these criteria, the rule computes individual interest using a daily accrual method based on an annual interest rate, the number of days since the last interest calculation, and the current account balance. The calculation applies a minimum interest threshold where any computed amount below one cent is reduced to zero. Each qualifying interest amount is then added to a running total that represents the aggregate interest liability for the financial institution across all processed accounts. This accumulated total serves as a key financial metric for reporting the institution's total interest obligation for the processing period.
+     ]]>
+</ProgramLogic4>
+
+<ProgramLogic5>
+     <![CDATA[
+     This rule implements operational tracking and audit controls for the interest calculation process by maintaining three distinct counters that capture processing outcomes. When an account record successfully passes all validation criteria and has interest calculated, a success counter is incremented to track favorable processing results. When an account record fails any validation requirement and cannot have interest calculated, an error counter is incremented to monitor processing failures. Regardless of whether the interest calculation succeeds or fails, a total accounts counter is incremented for every account record processed to maintain a complete count of all records handled. This rule ensures comprehensive operational metrics are captured during batch processing, providing business stakeholders with visibility into processing effectiveness, error rates, and total volume handled for monitoring and audit purposes.
+     ]]>
+</ProgramLogic5>
+
+<ProgramLogic6>
+     <![CDATA[
+     This rule establishes a critical error handling mechanism for file access operations within the interest calculation system. When the system attempts to open the account data file for processing, the rule monitors the success or failure of this operation. If the file cannot be successfully opened due to any reason such as file not found, access permissions issues, or system resource constraints, the rule immediately triggers an error response protocol. The rule assigns a specific error code value of 16 to indicate file operation failure and immediately terminates the entire program execution to prevent further processing with invalid or inaccessible data. This ensures data integrity by preventing the system from attempting to process interest calculations when the underlying account information is unavailable, and provides a standardized error signal that can be interpreted by external monitoring systems or job schedulers to identify and respond to file access failures appropriately.
+     ]]>
+</ProgramLogic6>
+
+
+
+</ProgramLogicAndFunctionality>
+
+
+
+<TheDataFlowAndDataDependencies>
+
+<DataFlow>
+<![CDATA[
+1. File Input Flow:
+   - Source: ACCOUNT.DAT file (../../data/ACCOUNT.DAT)
+   - Initial Read: FILE-ACCOUNT-RECORD (PIC X(91)) receives raw account data
+   - Data Transformation: FILE-ACCOUNT-RECORD is moved to TEMP-ACCOUNT-RECORD structure with parsed fields:
+     * TEMP-ACCT-NUMBER (PIC X(16))
+     * TEMP-ACCT-CUSTOMER-ID (PIC X(10))
+     * TEMP-ACCT-NAME (PIC X(40))
+     * TEMP-ACCT-TYPE (PIC X(02))
+     * TEMP-ACCT-CURRENT-BALANCE (PIC 9(14))
+     * TEMP-ACCT-STATUS (PIC X(01))
+     * TEMP-ACCT-OPEN-DATE (PIC X(08))
+
+2. Balance Conversion Flow:
+   - Source: TEMP-ACCT-CURRENT-BALANCE (integer format)
+   - Transformation: Divided by 100 to convert to decimal format
+   - Destination: CONVERTED-BALANCE (PIC 9(12)V99)
+
+3. Validation Flow:
+   - Input: TEMP-ACCT-STATUS, CONVERTED-BALANCE, TEMP-ACCT-TYPE
+   - Processing: Three validation checks produce boolean flags
+   - Output: VAL-ACCOUNT-ACTIVE, VAL-BALANCE-ELIGIBLE, VAL-ACCOUNT-TYPE (all PIC X(01))
+
+4. Interest Calculation Flow:
+   - Input: CONVERTED-BALANCE, CP-INTEREST-RATE (0.05), CP-DAYS-SINCE-LAST-INT (30), CP-DAYS-IN-YEAR (365)
+   - Formula: CONVERTED-BALANCE * (CP-INTEREST-RATE / 100) * (CP-DAYS-SINCE-LAST-INT / CP-DAYS-IN-YEAR)
+   - Output: CP-INTEREST-AMOUNT (PIC 9(12)V99)
+   - Minimum Check: If CP-INTEREST-AMOUNT < CP-MINIMUM-INTEREST (0.01), set to 0
+
+5. Accumulation Flow:
+   - CP-INTEREST-AMOUNT accumulates into WS-TOTAL-INTEREST
+   - Counter increments: WS-TOTAL-ACCOUNTS, WS-SUCCESS-COUNT, WS-ERROR-COUNT
+
+6. Summary Output Flow:
+   - Source: WS-TOTAL-ACCOUNTS, WS-SUCCESS-COUNT, WS-ERROR-COUNT, WS-TOTAL-INTEREST
+   - Destination: Console display output
+]]>
+</DataFlow>
+
+<DataDependency>
+<![CDATA[
+1. File Processing Dependencies:
+   - ACCOUNT-STATUS must equal '00' for successful file operations
+   - FILE-ACCOUNT-RECORD structure must match the 91-character layout of ACCOUNT.DAT
+   - Sequential file processing depends on proper file opening in I-O mode
+
+2. Account Validation Dependencies:
+   - Interest calculation depends on all three validation flags being 'Y':
+     * VAL-ACCOUNT-ACTIVE = 'Y' (requires TEMP-ACCT-STATUS = 'O')
+     * VAL-BALANCE-ELIGIBLE = 'Y' (requires CONVERTED-BALANCE > 0)
+     * VAL-ACCOUNT-TYPE = 'Y' (requires TEMP-ACCT-TYPE = 'SV' or 'IN')
+
+3. Balance Processing Dependencies:
+   - CONVERTED-BALANCE calculation depends on TEMP-ACCT-CURRENT-BALANCE being numeric
+   - Interest calculation requires CONVERTED-BALANCE to be properly converted from integer to decimal format
+
+4. Interest Calculation Dependencies:
+   - CP-INTEREST-AMOUNT calculation depends on:
+     * CONVERTED-BALANCE (account balance in decimal format)
+     * CP-INTEREST-RATE (fixed at 5% = 0.05)
+     * CP-DAYS-SINCE-LAST-INT (fixed at 30 days)
+     * CP-DAYS-IN-YEAR (fixed at 365 days)
+   - Minimum interest threshold: CP-INTEREST-AMOUNT must be >= CP-MINIMUM-INTEREST (0.01) or set to 0
+
+5. Counter Dependencies:
+   - WS-SUCCESS-COUNT increments only when all validation criteria are met
+   - WS-ERROR-COUNT increments when any validation fails
+   - WS-TOTAL-ACCOUNTS increments for every record processed regardless of validation
+   - WS-TOTAL-INTEREST accumulates only for successfully calculated interest amounts
+
+6. Business Logic Dependencies:
+   - Only accounts with status 'O' (Open) are eligible for interest
+   - Only account types 'SV' (Savings) and 'IN' (Investment) earn interest
+   - Accounts must have positive balances to earn interest
+   - Interest below minimum threshold (0.01) is not awarded
+]]>
+</DataDependency>
+
+
+
+</TheDataFlowAndDataDependencies>
+
+
+
+<DatabaseInformation>
+
+<DatabaseOverview>
+<![CDATA[
+N/A
+]]>
+</DatabaseOverview>
+
+
+<DatabaseSchema>
+<![CDATA[
+N/A
+]]>
+</DatabaseSchema>
+
+
+<SQLQueriesAndCommands>
+<![CDATA[
+N/A
+
+The COBOL program INTCALC.cbl does not contain any SQL statements, cursors, commands, or transaction logic. The program operates exclusively on sequential file processing using standard COBOL file I/O operations. It reads from and processes the ACCOUNT-FILE which is a line sequential file, but does not interact with any database tables as indicated in the TableContent section showing 0 input tables and 0 output tables.
+]]>
+</SQLQueriesAndCommands>
+
+<DataFlow>
+<![CDATA[
+N/A
+
+There is no data flow between the program and any database since the INTCALC.cbl program does not interact with database tables. The program processes data through sequential file operations only, reading account records from ACCOUNT-FILE (a flat file with .DAT extension) and performing interest calculations in memory without any database interactions. All data processing is performed on the file-based ACCOUNT-FILE rather than database tables.
+]]>
+</DataFlow>
+
+
+
+
+
+</DatabaseInformation>
+
+
+
+<ErrorAndAbendHandling>
+
+<OverallStrategy>
+<![CDATA[
+The INTCALC program implements a basic error handling strategy focused on file operations and data validation. The overall approach includes:
+
+1. File Status Monitoring: Uses ACCOUNT-STATUS field to check file operation results and respond to errors immediately
+2. Validation-Based Processing: Implements validation flags (VAL-ACCOUNT-ACTIVE, VAL-BALANCE-ELIGIBLE, VAL-ACCOUNT-TYPE) to ensure data integrity before processing
+3. Counter-Based Error Tracking: Maintains WS-ERROR-COUNT and WS-SUCCESS-COUNT to track processing results
+4. Immediate Termination: Critical errors like file open failures result in immediate program termination with return codes
+5. Graceful Degradation: Non-critical validation failures are counted as errors but allow processing to continue
+]]>
+</OverallStrategy>
+
+<CommonErrorConditions>
+<![CDATA[
+The program handles the following common error conditions:
+
+1. File Access Errors:
+   - Account file open failures (non-zero ACCOUNT-STATUS)
+   - File read operation failures during sequential processing
+
+2. Data Validation Errors:
+   - Inactive account status (not 'O' for Open)
+   - Invalid account types (not 'SV' for Savings or 'IN' for Investment)
+   - Zero or negative account balances
+   - Accounts that fail eligibility criteria for interest calculation
+
+3. Processing Errors:
+   - Records that fail validation checks are counted as processing errors
+   - Interest calculations below minimum threshold are handled by setting amount to zero
+
+4. End-of-File Conditions:
+   - Normal end-of-file detection during sequential file reading
+]]>
+</CommonErrorConditions>
+
+<ErrorLoggingMechanisms>
+<![CDATA[
+The program implements basic error logging through:
+
+1. Error Counters:
+   - WS-ERROR-COUNT: Tracks total number of records that failed validation
+   - WS-SUCCESS-COUNT: Tracks successfully processed records
+   - WS-TOTAL-ACCOUNTS: Maintains count of all processed records
+
+2. Console Display Messages:
+   - Error messages displayed to console for critical failures
+   - Processing status messages for debugging and monitoring
+   - Summary report showing error counts and processing statistics
+
+3. Return Code Setting:
+   - WS-RETURN-CODE set to 16 for critical file open errors
+   - Return codes used to indicate program execution status
+
+Note: The program lacks sophisticated logging mechanisms such as error log files, detailed error descriptions, or timestamp logging.
+]]>
+</ErrorLoggingMechanisms>
+
+<UserNotificationsAndInterfaceHandling>
+<![CDATA[
+User notification and interface handling includes:
+
+1. Console Display Messages:
+   - System startup notification: "INTEREST CALCULATION SYSTEM STARTED"
+   - Processing status updates during execution
+   - Critical error messages for file operation failures
+   - End-of-file and processing completion notifications
+
+2. Summary Reporting:
+   - Comprehensive processing summary displayed at completion
+   - Statistics including total accounts processed, successful calculations, and error counts
+   - Total interest calculated amount displayed
+
+3. Error Communication:
+   - Immediate display of critical errors (e.g., "ERROR OPENING ACCOUNT FILE")
+   - Processing completion status ("PROCESSING COMPLETED")
+   - Real-time feedback during account processing
+
+4. Program Termination Handling:
+   - Graceful shutdown with cleanup procedures
+   - Return code setting for batch job monitoring
+   - File closure operations before program termination
+
+The program relies primarily on console-based communication and lacks sophisticated user interface error handling or interactive error recovery mechanisms.
+]]>
+</UserNotificationsAndInterfaceHandling>
+
+
+
+</ErrorAndAbendHandling>
+
+
+
+<TheInputAndOutputProcessing>
+
+<InputRequirements>
+    <InputDataTypeAndSignificance>
+        <![CDATA[
+        The program processes one primary input:
+
+        1. ACCOUNT-FILE (ACCOUNT.DAT): A sequential file containing account records with the following significance:
+           - File Type: Line sequential organization with 91-character fixed-length records
+           - Data Structure: Each record contains account information including:
+             * Account Number (16 characters)
+             * Customer ID (10 characters) 
+             * Account Name (40 characters)
+             * Account Type (2 characters - 'SV' for Savings, 'IN' for Investment)
+             * Current Balance (14 digits, stored as integer representing cents)
+             * Account Status (1 character - 'O' for Open/Active)
+             * Account Open Date (8 characters)
+           - Business Significance: Contains all account data needed for interest calculation processing, serving as the master source for determining which accounts are eligible for interest accrual
+
+        2. System Parameters (hardcoded in CALCULATION-PARAMETERS):
+           - Interest Rate: 5% annual rate (0.05)
+           - Days Since Last Interest: 30 days default
+           - Days in Year: 365 days
+           - Minimum Interest Threshold: $0.01
+        ]]>
+    </InputDataTypeAndSignificance>
+    
+</InputRequirements>
+
+<OutputSpecifications>
+    <OutputPurposeAndDownstreamUsage>
+        <![CDATA[
+        The program generates the following outputs:
+
+        1. Console Display Output:
+           - System Status Messages: Provides real-time processing status including start/completion notifications
+           - Account Processing Details: Shows individual account information during processing (account type, status, balance)
+           - Processing Summary Report: Displays comprehensive statistics for audit and monitoring purposes
+           - Error Notifications: Alerts operators to file access issues or processing problems
+
+        2. Calculated Interest Data:
+           - Individual Interest Calculations: Computed for each eligible account based on balance, rate, and time period
+           - Aggregate Interest Totals: Cumulative interest amounts across all processed accounts
+           - Processing Metrics: Success/error counts and total account statistics
+
+        Downstream Usage:
+        - The console output serves as an operational log for system administrators and auditors
+        - Interest calculations would typically be used to update account balances in subsequent processing
+        - Summary statistics support regulatory reporting and business analytics
+        - Error counts enable monitoring of data quality and system performance
+        ]]>
+    </OutputPurposeAndDownstreamUsage>
+    <OutputFormatAndStructure>
+        <FormattingRules>
+            <![CDATA[
+            1. Console Display Formatting:
+               - Status messages use descriptive text with clear identification
+               - Numeric fields display with appropriate decimal precision (2 decimal places for monetary amounts)
+               - Summary section uses structured formatting with separator lines ('=================')
+               - Field labels are descriptive and consistently formatted
+
+            2. Numeric Formatting Standards:
+               - Interest amounts: Displayed with 2 decimal places (PIC 9(12)V99)
+               - Account counts: Displayed as whole numbers (PIC 9(03) for success/error counts, PIC 9(05) for total accounts)
+               - Balances: Converted from integer cents to decimal dollars with 2 decimal places
+
+            3. Text Formatting:
+               - Account types displayed as 2-character codes ('SV', 'IN')
+               - Account status shown as single character ('O' for open)
+               - Dates displayed in 8-character format (YYYYMMDD)
+               - Messages use uppercase text for headers and mixed case for descriptive content
+            ]]>
+        </FormattingRules>
+        <Structure>
+            <![CDATA[
+            1. Processing Log Structure:
+               - Header: "INTEREST CALCULATION SYSTEM STARTED"
+               - Date stamp: "DATE: [YYYYMMDD]"
+               - Individual account processing messages showing type, status, and balance
+               - Progress indicators ("READING ACCOUNT RECORD", "REACHED END OF FILE")
+
+            2. Summary Report Structure:
+               - Title: "PROCESSING SUMMARY"
+               - Separator: "================="
+               - Statistics in labeled format:
+                 * "TOTAL ACCOUNTS PROCESSED: [count]"
+                 * "SUCCESSFUL CALCULATIONS: [count]"
+                 * "ERRORS ENCOUNTERED: [count]"
+                 * "TOTAL INTEREST CALCULATED: [amount]"
+
+            3. Data Structure for Internal Processing:
+               - Account records parsed into structured format with defined field positions
+               - Validation results stored in flag variables (Y/N values)
+               - Calculated values stored in decimal format with appropriate precision
+               - Counters and totals maintained in working storage variables
+
+            4. Error Message Structure:
+               - File errors: "ERROR OPENING ACCOUNT FILE"
+               - Processing completion: "PROCESSING COMPLETED"
+               - Clear, actionable error descriptions with context
+            ]]>
+        </Structure>
+    </OutputFormatAndStructure>
+</OutputSpecifications>
+
+<ErrorHandling>
+    <InputDataErrorsHandling>
+        <![CDATA[
+        The program implements comprehensive error handling for input data issues:
+
+        1. File Access Errors:
+           - File Open Failure: If ACCOUNT-STATUS ≠ '00' during file open, displays "ERROR OPENING ACCOUNT FILE"
+           - Sets return code to 16 and terminates program execution immediately
+           - Prevents processing with inaccessible or corrupted data files
+
+        2. Data Validation Errors:
+           - Invalid Account Status: Accounts with status ≠ 'O' are flagged as inactive and excluded from interest calculation
+           - Insufficient Balance: Accounts with balance ≤ 0 are marked as ineligible and skipped
+           - Invalid Account Type: Accounts not matching 'SV' or 'IN' types are rejected for processing
+           - Error Counter: Maintains WS-ERROR-COUNT to track total validation failures
+
+        3. Data Quality Issues:
+           - Record Format Problems: 91-character record length enforced by file definition
+           - Balance Conversion: Handles integer-to-decimal conversion with division by 100
+           - Missing or Invalid Data: Uses structured validation flags to ensure data integrity
+
+        4. Processing Continuity:
+           - Individual record errors do not halt overall processing
+           - Failed records are counted but processing continues with next record
+           - End-of-file condition handled gracefully with "REACHED END OF FILE" message
+           - Maintains separate success and error counters for complete audit trail
+
+        5. Error Reporting:
+           - Real-time error identification during processing
+           - Summary statistics include error counts for post-processing analysis
+           - Clear distinction between successful calculations and errors in final report
+        ]]>
+    </InputDataErrorsHandling>
+    <OutputErrorsHandling>
+        <![CDATA[
+        The program handles output-related errors through the following mechanisms:
+
+        1. File Output Error Prevention:
+           - File status monitoring throughout processing ensures reliable file operations
+           - Proper file opening validation prevents write operations to inaccessible files
+           - Sequential file processing minimizes risk of output corruption
+
+        2. Display Output Error Management:
+           - Console output uses simple DISPLAY statements with minimal risk of failure
+           - Structured formatting reduces likelihood of display errors
+           - Error messages are predefined and tested strings
+
+        3. Calculation Output Validation:
+           - Interest Amount Validation: Applies minimum threshold check (CP-MINIMUM-INTEREST = $0.01)
+           - Zero Interest Handling: Sets interest to 0 if calculated amount falls below minimum threshold
+           - Prevents generation of insignificant or erroneous interest amounts
+
+        4. Data Integrity Safeguards:
+           - Maintains running totals with appropriate precision (PIC 9(12)V99 for monetary amounts)
+           - Counter overflow protection through adequate field sizing (PIC 9(05) for account totals)
+           - Consistent decimal precision maintained throughout calculations
+
+        5. Processing Completion Assurance:
+           - Proper file closure in CLEANUP section prevents resource leaks
+           - "PROCESSING COMPLETED" message confirms successful program termination
+           - Return code management (WS-RETURN-CODE) enables external monitoring of program success
+
+        6. Recovery and Notification:
+           - Clear error messages enable quick problem identification
+           - Processing statistics help identify systematic issues
+           - Program continues processing despite individual record errors, maximizing data throughput
+        ]]>
+    </OutputErrorsHandling>
+</ErrorHandling>
+
+
+
+</TheInputAndOutputProcessing>
+
+
+
+<IntegrationInformation>
+
+<IntegrationOverview>
+    <![CDATA[
+    No CICS, IMS transaction system, MQ or 3rd party integration systems are found in the INTCALC.cbl program. The program operates as a standalone batch processing application that only interacts with a local sequential file (ACCOUNT.DAT) for reading account data and performing interest calculations.
+    ]]>
+    <PurposeOfIntegration>
+        <![CDATA[
+        N/A
+        ]]>
+    </PurposeOfIntegration>
+    <IntegrationInteractions>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationInteractions>
+</IntegrationOverview>
+<IntegrationType>
+    <![CDATA[
+    N/A
+    ]]>
+</IntegrationType>
+<InteractedExternalSystems>
+    <![CDATA[
+    N/A
+    ]]>
+</InteractedExternalSystems>
+<ExternalSystemIntegration>
+    <SystemType>
+        <![CDATA[
+        N/A
+        ]]>
+    </SystemType>
+    <TechStack>
+        <![CDATA[
+        N/A
+        ]]>
+    </TechStack>
+    <IntegrationRoleOfExternalSystem>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationRoleOfExternalSystem>
+</ExternalSystemIntegration>
+<ExternalSystemDataFlow>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemDataFlow>
+<ExternalSystemInterface>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemInterface>
+
+
+
+
+
+</IntegrationInformation>
+
+
+
+<ScreenDocumentation>
+
+This program does not have any screen.
+
+</ScreenDocumentation>
+
+
+
+<ProgramsCalled>
+
+<ApplicationPrograms>
+N/A
+</ApplicationPrograms>
+<SystemPrograms>
+N/A
+</SystemPrograms>
+<MissingPrograms>
+N/A
+</MissingPrograms>
+
+</ProgramsCalled>
+
+</Documentation>

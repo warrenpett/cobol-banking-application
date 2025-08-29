@@ -1,0 +1,1209 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Documentation>
+
+
+<HighLevelOverviewOfThisProgram>
+
+<ProgramName>
+<![CDATA[
+DATAVAL
+]]>
+</ProgramName>
+
+<MainPurpose>
+<![CDATA[
+The DATAVAL program is a comprehensive data validation utility designed to validate various types of data fields commonly used in banking systems. It performs systematic validation checks on different data types including alphabetic fields, numeric fields, dates, amounts, phone numbers, email addresses, zip codes, Social Security Numbers (SSN), account numbers, and customer IDs. The program applies business rules and format validation to ensure data integrity and compliance with banking standards.
+]]>
+</MainPurpose>
+
+<BusinessContext>
+<![CDATA[
+This program operates within the banking system domain as a data quality assurance tool. It serves as a critical component in the data processing workflow to ensure that customer information, account details, and transaction data meet the required format and business rule standards before being processed or stored in the banking system. The program helps maintain data integrity, regulatory compliance, and operational efficiency by catching data quality issues early in the processing pipeline.
+]]>
+</BusinessContext>
+
+<KeyFeatures>
+<![CDATA[
+1. Multi-Type Data Validation: Supports validation of 12 different data types including alphabetic, numeric, alphanumeric, date, time, amount, phone, email, zip code, SSN, account number, and customer ID fields.
+
+2. Configurable Validation Rules: Implements flexible validation rules including minimum/maximum length checks, required field validation, and pattern matching for each data type.
+
+3. Comprehensive Pattern Validation: Performs format-specific validation such as date format (YYYYMMDD), phone number format (XXX-XXX-XXXX), email format validation, and SSN format (XXX-XX-XXXX).
+
+4. Validation Logging: Records all validation results with timestamps, field names, values, validation rules applied, and outcomes to a validation log file.
+
+5. Error Reporting: Generates detailed error messages for failed validations and logs them to an error log file for audit and troubleshooting purposes.
+
+6. Statistical Reporting: Provides summary statistics including total validations performed, pass/fail counts, and overall processing results.
+
+7. Demonstration Mode: Includes built-in test cases that demonstrate validation capabilities across all supported data types with both valid and invalid examples.
+]]>
+</KeyFeatures>
+
+<InputOutput>
+<![CDATA[
+Input Tables:
+N/A
+
+Output Tables:
+N/A
+
+Input Files:
+N/A
+
+Output Files:
+1. VALIDATION-LOG: Records detailed validation results including timestamps, field names, field values, validation rules applied, pass/fail status, and error messages for audit trail and compliance reporting.
+2. ERROR-LOG: Captures program-level errors, exceptions, and system issues that occur during validation processing for troubleshooting and system monitoring purposes.
+
+Miscellaneous Input:
+1. System Date/Time: Retrieved using COBOL intrinsic functions to timestamp validation activities and log entries.
+2. Hardcoded Test Data: Built-in sample data values for demonstration purposes including valid and invalid examples of each supported data type.
+
+Miscellaneous Output:
+1. Console Display Messages: Real-time status messages, validation results, and summary statistics displayed to the console for immediate feedback during program execution.
+2. Validation Summary Report: End-of-processing summary showing total validations performed, number of passed validations, number of failed validations, and program return code.
+]]>
+</InputOutput>
+
+<Integration>
+<![CDATA[
+This program operates as a standalone utility within the banking system and does not integrate with external systems. It functions as an independent data validation service that can be called by other banking applications or used as part of data processing workflows to ensure data quality before downstream processing.
+]]>
+</Integration>
+
+
+
+</HighLevelOverviewOfThisProgram>
+
+
+
+<OverallProgramLogicAndFlow>
+
+<FlowchartRepresentation>
+<![CDATA[
+digraph G {
+    node [shape=oval, style=filled, fillcolor=lightgray];
+    
+    "PROCEDURE DIVISION" [label="PROCEDURE DIVISION\nProgram entry point"];
+    "MAIN-PROGRAM" [label="MAIN-PROGRAM\nMain program control"];
+    "INITIALIZATION" [label="INITIALIZATION\nInitialize program"];
+    "GET-CURRENT-DATE-TIME" [label="GET-CURRENT-DATE-TIME\nGet current date and time"];
+    "OPEN-FILES" [label="OPEN-FILES\nOpen validation and error log files"];
+    "DISPLAY-HEADER" [label="DISPLAY-HEADER\nDisplay program header"];
+    "DEMONSTRATE-VALIDATIONS" [label="DEMONSTRATE-VALIDATIONS\nExecute all validation demonstrations"];
+    "VALIDATE-ALPHABETIC-FIELDS" [label="VALIDATE-ALPHABETIC-FIELDS\nValidate alphabetic field examples"];
+    "VALIDATE-NUMERIC-FIELDS" [label="VALIDATE-NUMERIC-FIELDS\nValidate numeric field examples"];
+    "VALIDATE-DATE-FIELDS" [label="VALIDATE-DATE-FIELDS\nValidate date field examples"];
+    "VALIDATE-AMOUNT-FIELDS" [label="VALIDATE-AMOUNT-FIELDS\nValidate amount field examples"];
+    "VALIDATE-PHONE-FIELDS" [label="VALIDATE-PHONE-FIELDS\nValidate phone number examples"];
+    "VALIDATE-EMAIL-FIELDS" [label="VALIDATE-EMAIL-FIELDS\nValidate email address examples"];
+    "VALIDATE-ZIPCODE-FIELDS" [label="VALIDATE-ZIPCODE-FIELDS\nValidate zip code examples"];
+    "VALIDATE-SSN-FIELDS" [label="VALIDATE-SSN-FIELDS\nValidate SSN examples"];
+    "VALIDATE-ACCOUNT-FIELDS" [label="VALIDATE-ACCOUNT-FIELDS\nValidate account number examples"];
+    "VALIDATE-CUSTOMER-ID-FIELDS" [label="VALIDATE-CUSTOMER-ID-FIELDS\nValidate customer ID examples"];
+    "VALIDATE-FIELD" [label="VALIDATE-FIELD\nValidate individual field"];
+    "SET-VALIDATION-RULES" [label="SET-VALIDATION-RULES\nSet validation rules based on field type"];
+    "EXECUTE-VALIDATION" [label="EXECUTE-VALIDATION\nExecute validation checks"];
+    "VALIDATE-REQUIRED" [label="VALIDATE-REQUIRED\nCheck if required field is empty"];
+    "VALIDATE-LENGTH" [label="VALIDATE-LENGTH\nCheck field length constraints"];
+    "VALIDATE-PATTERN" [label="VALIDATE-PATTERN\nValidate field pattern based on type"];
+    "VALIDATE-ALPHABETIC-PATTERN" [label="VALIDATE-ALPHABETIC-PATTERN\nValidate alphabetic characters"];
+    "VALIDATE-NUMERIC-PATTERN" [label="VALIDATE-NUMERIC-PATTERN\nValidate numeric characters"];
+    "VALIDATE-DATE-PATTERN" [label="VALIDATE-DATE-PATTERN\nValidate date format YYYYMMDD"];
+    "VALIDATE-TIME-PATTERN" [label="VALIDATE-TIME-PATTERN\nValidate time format HHMMSS"];
+    "VALIDATE-AMOUNT-PATTERN" [label="VALIDATE-AMOUNT-PATTERN\nValidate amount format"];
+    "VALIDATE-PHONE-PATTERN" [label="VALIDATE-PHONE-PATTERN\nValidate phone number format"];
+    "VALIDATE-EMAIL-PATTERN" [label="VALIDATE-EMAIL-PATTERN\nValidate email format"];
+    "VALIDATE-ZIPCODE-PATTERN" [label="VALIDATE-ZIPCODE-PATTERN\nValidate zip code format"];
+    "VALIDATE-SSN-PATTERN" [label="VALIDATE-SSN-PATTERN\nValidate SSN format"];
+    "VALIDATE-ACCOUNT-PATTERN" [label="VALIDATE-ACCOUNT-PATTERN\nValidate account number format"];
+    "VALIDATE-CUSTOMER-ID-PATTERN" [label="VALIDATE-CUSTOMER-ID-PATTERN\nValidate customer ID format"];
+    "VALIDATE-CHARACTER-SET" [label="VALIDATE-CHARACTER-SET\nValidate against character set"];
+    "VALIDATE-NUMERIC-SET" [label="VALIDATE-NUMERIC-SET\nValidate against numeric set"];
+    "VALIDATE-CHARACTERS-AGAINST-SET" [label="VALIDATE-CHARACTERS-AGAINST-SET\nCheck each character against allowed set"];
+    "VALIDATE-PHONE-FORMAT" [label="VALIDATE-PHONE-FORMAT\nValidate phone format XXX-XXX-XXXX"];
+    "VALIDATE-EMAIL-FORMAT" [label="VALIDATE-EMAIL-FORMAT\nValidate email contains @ and ."];
+    "VALIDATE-ZIPCODE-FORMAT" [label="VALIDATE-ZIPCODE-FORMAT\nValidate zip code format"];
+    "VALIDATE-SSN-FORMAT" [label="VALIDATE-SSN-FORMAT\nValidate SSN format XXX-XX-XXXX"];
+    "VALIDATE-ACCOUNT-FORMAT" [label="VALIDATE-ACCOUNT-FORMAT\nValidate 16-digit account number"];
+    "VALIDATE-CUSTOMER-ID-FORMAT" [label="VALIDATE-CUSTOMER-ID-FORMAT\nValidate CUSTXXXXXX format"];
+    "LOG-VALIDATION-RESULT" [label="LOG-VALIDATION-RESULT\nLog validation result to file"];
+    "DISPLAY-VALIDATION-RESULT" [label="DISPLAY-VALIDATION-RESULT\nDisplay validation result"];
+    "DISPLAY-VALIDATION-SUMMARY" [label="DISPLAY-VALIDATION-SUMMARY\nDisplay validation summary"];
+    "CLEANUP" [label="CLEANUP\nCleanup and finalize"];
+    "CLOSE-FILES" [label="CLOSE-FILES\nClose log files"];
+    "DISPLAY-SUMMARY" [label="DISPLAY-SUMMARY\nDisplay final summary"];
+    "END" [label="END\nProgram termination"];
+    
+    "PROCEDURE DIVISION" -> "MAIN-PROGRAM";
+    "MAIN-PROGRAM" -> "INITIALIZATION";
+    "MAIN-PROGRAM" -> "DEMONSTRATE-VALIDATIONS";
+    "MAIN-PROGRAM" -> "CLEANUP";
+    "MAIN-PROGRAM" -> "END";
+    
+    "INITIALIZATION" -> "GET-CURRENT-DATE-TIME";
+    "GET-CURRENT-DATE-TIME" -> "OPEN-FILES";
+    "OPEN-FILES" -> "DISPLAY-HEADER";
+    "OPEN-FILES" -> "END" [label="if validation status not equal 00"];
+    "OPEN-FILES" -> "END" [label="if error status not equal 00"];
+    "DISPLAY-HEADER" -> "MAIN-PROGRAM";
+    
+    "DEMONSTRATE-VALIDATIONS" -> "VALIDATE-ALPHABETIC-FIELDS";
+    "VALIDATE-ALPHABETIC-FIELDS" -> "VALIDATE-NUMERIC-FIELDS";
+    "VALIDATE-NUMERIC-FIELDS" -> "VALIDATE-DATE-FIELDS";
+    "VALIDATE-DATE-FIELDS" -> "VALIDATE-AMOUNT-FIELDS";
+    "VALIDATE-AMOUNT-FIELDS" -> "VALIDATE-PHONE-FIELDS";
+    "VALIDATE-PHONE-FIELDS" -> "VALIDATE-EMAIL-FIELDS";
+    "VALIDATE-EMAIL-FIELDS" -> "VALIDATE-ZIPCODE-FIELDS";
+    "VALIDATE-ZIPCODE-FIELDS" -> "VALIDATE-SSN-FIELDS";
+    "VALIDATE-SSN-FIELDS" -> "VALIDATE-ACCOUNT-FIELDS";
+    "VALIDATE-ACCOUNT-FIELDS" -> "VALIDATE-CUSTOMER-ID-FIELDS";
+    "VALIDATE-CUSTOMER-ID-FIELDS" -> "DISPLAY-VALIDATION-SUMMARY";
+    "DISPLAY-VALIDATION-SUMMARY" -> "MAIN-PROGRAM";
+    
+    "VALIDATE-ALPHABETIC-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-NUMERIC-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-DATE-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-AMOUNT-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-PHONE-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-EMAIL-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-ZIPCODE-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-SSN-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-ACCOUNT-FIELDS" -> "VALIDATE-FIELD";
+    "VALIDATE-CUSTOMER-ID-FIELDS" -> "VALIDATE-FIELD";
+    
+    "VALIDATE-FIELD" -> "SET-VALIDATION-RULES";
+    "SET-VALIDATION-RULES" -> "EXECUTE-VALIDATION";
+    "EXECUTE-VALIDATION" -> "LOG-VALIDATION-RESULT";
+    "LOG-VALIDATION-RESULT" -> "DISPLAY-VALIDATION-RESULT";
+    
+    "EXECUTE-VALIDATION" -> "VALIDATE-REQUIRED";
+    "VALIDATE-REQUIRED" -> "VALIDATE-LENGTH" [label="if validation is valid"];
+    "VALIDATE-LENGTH" -> "VALIDATE-PATTERN" [label="if validation is valid"];
+    
+    "VALIDATE-PATTERN" -> "VALIDATE-ALPHABETIC-PATTERN" [label="if validation type is alphabetic"];
+    "VALIDATE-PATTERN" -> "VALIDATE-NUMERIC-PATTERN" [label="if validation type is numeric"];
+    "VALIDATE-PATTERN" -> "VALIDATE-DATE-PATTERN" [label="if validation type is date"];
+    "VALIDATE-PATTERN" -> "VALIDATE-TIME-PATTERN" [label="if validation type is time"];
+    "VALIDATE-PATTERN" -> "VALIDATE-AMOUNT-PATTERN" [label="if validation type is amount"];
+    "VALIDATE-PATTERN" -> "VALIDATE-PHONE-PATTERN" [label="if validation type is phone"];
+    "VALIDATE-PATTERN" -> "VALIDATE-EMAIL-PATTERN" [label="if validation type is email"];
+    "VALIDATE-PATTERN" -> "VALIDATE-ZIPCODE-PATTERN" [label="if validation type is zipcode"];
+    "VALIDATE-PATTERN" -> "VALIDATE-SSN-PATTERN" [label="if validation type is SSN"];
+    "VALIDATE-PATTERN" -> "VALIDATE-ACCOUNT-PATTERN" [label="if validation type is account"];
+    "VALIDATE-PATTERN" -> "VALIDATE-CUSTOMER-ID-PATTERN" [label="if validation type is customer ID"];
+    
+    "VALIDATE-ALPHABETIC-PATTERN" -> "VALIDATE-CHARACTER-SET";
+    "VALIDATE-NUMERIC-PATTERN" -> "VALIDATE-NUMERIC-SET";
+    "VALIDATE-AMOUNT-PATTERN" -> "VALIDATE-NUMERIC-SET";
+    "VALIDATE-PHONE-PATTERN" -> "VALIDATE-PHONE-FORMAT";
+    "VALIDATE-EMAIL-PATTERN" -> "VALIDATE-EMAIL-FORMAT";
+    "VALIDATE-ZIPCODE-PATTERN" -> "VALIDATE-ZIPCODE-FORMAT";
+    "VALIDATE-SSN-PATTERN" -> "VALIDATE-SSN-FORMAT";
+    "VALIDATE-ACCOUNT-PATTERN" -> "VALIDATE-ACCOUNT-FORMAT";
+    "VALIDATE-CUSTOMER-ID-PATTERN" -> "VALIDATE-CUSTOMER-ID-FORMAT";
+    
+    "VALIDATE-CHARACTER-SET" -> "VALIDATE-CHARACTERS-AGAINST-SET";
+    "VALIDATE-NUMERIC-SET" -> "VALIDATE-CHARACTERS-AGAINST-SET";
+    
+    "CLEANUP" -> "CLOSE-FILES";
+    "CLOSE-FILES" -> "DISPLAY-SUMMARY";
+    "DISPLAY-SUMMARY" -> "MAIN-PROGRAM";
+}
+]]>
+</FlowchartRepresentation>
+
+
+
+<ProgramStructureAndModules>
+    <MajorFunctionality>
+        <![CDATA[
+        The DATAVAL.cbl program is structured around several major paragraphs within the PROCEDURE DIVISION that provide comprehensive data validation functionality for a banking system:
+
+        **MAIN-PROGRAM (Paragraph)**: This is the main control paragraph that orchestrates the entire program execution. It performs initialization, demonstrates various validation types, performs cleanup, and terminates the program with STOP RUN.
+
+        **INITIALIZATION (Paragraph)**: This paragraph handles program startup activities including getting current date and time, opening log files (VALIDATION-LOG and ERROR-LOG), and displaying program header information.
+
+        **GET-CURRENT-DATE-TIME (Paragraph)**: Retrieves the current system date and time using COBOL intrinsic functions and stores them in working storage variables for timestamping purposes.
+
+        **OPEN-FILES (Paragraph)**: Opens the VALIDATION-LOG and ERROR-LOG files in EXTEND mode for logging validation results and errors. It includes error handling that terminates the program if file operations fail.
+
+        **DISPLAY-HEADER (Paragraph)**: Displays program identification information including title, date, and time to provide user feedback about program execution.
+
+        **DEMONSTRATE-VALIDATIONS (Paragraph)**: This is the core validation orchestrator that calls specific validation paragraphs for different data types including alphabetic, numeric, date, amount, phone, email, zipcode, SSN, account, and customer ID fields.
+
+        **Validation Type Paragraphs**: Multiple paragraphs handle specific validation types:
+        - VALIDATE-ALPHABETIC-FIELDS (Paragraph)
+        - VALIDATE-NUMERIC-FIELDS (Paragraph) 
+        - VALIDATE-DATE-FIELDS (Paragraph)
+        - VALIDATE-AMOUNT-FIELDS (Paragraph)
+        - VALIDATE-PHONE-FIELDS (Paragraph)
+        - VALIDATE-EMAIL-FIELDS (Paragraph)
+        - VALIDATE-ZIPCODE-FIELDS (Paragraph)
+        - VALIDATE-SSN-FIELDS (Paragraph)
+        - VALIDATE-ACCOUNT-FIELDS (Paragraph)
+        - VALIDATE-CUSTOMER-ID-FIELDS (Paragraph)
+
+        **VALIDATE-FIELD (Paragraph)**: This is the central validation engine that coordinates the validation process by setting validation rules, executing validation logic, logging results, and displaying outcomes.
+
+        **SET-VALIDATION-RULES (Paragraph)**: Uses an EVALUATE statement to set appropriate validation rules (minimum/maximum length, required status, pattern) based on the validation type specified in VP-VALIDATION-TYPE.
+
+        **EXECUTE-VALIDATION (Paragraph)**: Performs the actual validation by calling required field validation, length validation, and pattern validation in sequence using nested IF statements.
+
+        **Validation Logic Paragraphs**: Multiple paragraphs handle specific validation logic:
+        - VALIDATE-REQUIRED (Paragraph)
+        - VALIDATE-LENGTH (Paragraph) 
+        - VALIDATE-PATTERN (Paragraph)
+        - Various pattern-specific validation paragraphs
+
+        **Format Validation Paragraphs**: Specialized paragraphs for validating specific formats:
+        - VALIDATE-PHONE-FORMAT (Paragraph)
+        - VALIDATE-EMAIL-FORMAT (Paragraph)
+        - VALIDATE-ZIPCODE-FORMAT (Paragraph)
+        - VALIDATE-SSN-FORMAT (Paragraph)
+        - VALIDATE-ACCOUNT-FORMAT (Paragraph)
+        - VALIDATE-CUSTOMER-ID-FORMAT (Paragraph)
+
+        **LOG-VALIDATION-RESULT (Paragraph)**: Writes validation results to the VALIDATION-LOG file with timestamps, field information, and validation outcomes.
+
+        **DISPLAY-VALIDATION-RESULT (Paragraph)**: Provides console output showing validation results using IF statements to display pass/fail status.
+
+        **DISPLAY-VALIDATION-SUMMARY (Paragraph)**: Shows summary statistics including total validations, pass count, and fail count.
+
+        **CLEANUP (Paragraph)**: Handles program termination activities including closing files and displaying final summary information.
+
+        **CLOSE-FILES (Paragraph)**: Closes the VALIDATION-LOG and ERROR-LOG files.
+
+        **DISPLAY-SUMMARY (Paragraph)**: Shows final processing statistics including validation counts and return code.
+        ]]>
+    </MajorFunctionality>
+    <ModulesContributeToProgramObjective>
+        <![CDATA[
+        Each module contributes specifically to the program's objective of providing comprehensive data validation for banking system fields:
+
+        **Control Flow Modules**: MAIN-PROGRAM serves as the executive controller, while INITIALIZATION and CLEANUP provide proper program lifecycle management ensuring files are opened and closed correctly and system resources are managed properly.
+
+        **Validation Orchestration**: DEMONSTRATE-VALIDATIONS acts as the validation coordinator, systematically calling each validation type to ensure comprehensive coverage of all banking data types. This modular approach allows for easy maintenance and extension of validation capabilities.
+
+        **Core Validation Engine**: VALIDATE-FIELD, SET-VALIDATION-RULES, and EXECUTE-VALIDATION form the heart of the validation system. SET-VALIDATION-RULES uses EVALUATE statements to configure validation parameters based on data type, while EXECUTE-VALIDATION implements the three-tier validation approach (required, length, pattern) using nested IF logic.
+
+        **Specialized Validation Modules**: Each validation type paragraph (VALIDATE-ALPHABETIC-FIELDS, VALIDATE-NUMERIC-FIELDS, etc.) contributes by testing both valid and invalid data samples, demonstrating the validation engine's capability to correctly identify compliant and non-compliant data.
+
+        **Pattern Validation Modules**: Format-specific validation paragraphs implement business rules for banking data formats. For example, VALIDATE-SSN-FORMAT ensures Social Security Numbers follow the XXX-XX-XXXX pattern, while VALIDATE-ACCOUNT-FORMAT enforces 16-digit account number requirements.
+
+        **Logging and Reporting Modules**: LOG-VALIDATION-RESULT ensures audit trail creation by writing detailed validation results to files, while DISPLAY-VALIDATION-RESULT and DISPLAY-VALIDATION-SUMMARY provide real-time feedback and statistical reporting for monitoring validation effectiveness.
+
+        **Utility Modules**: GET-CURRENT-DATE-TIME provides timestamping capabilities essential for audit logging, while file management modules ensure proper data persistence and error handling.
+
+        The modular design allows the program to serve as both a validation utility and a demonstration tool, showing how various COBOL validation techniques can be applied to banking system data requirements.
+        ]]>
+    </ModulesContributeToProgramObjective>
+    <ModuleDependencies>
+        <![CDATA[
+        The program exhibits a hierarchical dependency structure with clear control flow and data dependencies:
+
+        **Primary Control Dependencies**:
+        - MAIN-PROGRAM depends on INITIALIZATION, DEMONSTRATE-VALIDATIONS, and CLEANUP paragraphs in sequential order
+        - INITIALIZATION depends on GET-CURRENT-DATE-TIME, OPEN-FILES, and DISPLAY-HEADER paragraphs
+        - CLEANUP depends on CLOSE-FILES and DISPLAY-SUMMARY paragraphs
+
+        **Validation Flow Dependencies**:
+        - DEMONSTRATE-VALIDATIONS depends on all validation type paragraphs (VALIDATE-ALPHABETIC-FIELDS through VALIDATE-CUSTOMER-ID-FIELDS) and DISPLAY-VALIDATION-SUMMARY
+        - Each validation type paragraph depends on VALIDATE-FIELD for processing individual field validations
+        - VALIDATE-FIELD depends on SET-VALIDATION-RULES, EXECUTE-VALIDATION, LOG-VALIDATION-RESULT, and DISPLAY-VALIDATION-RESULT paragraphs
+
+        **Core Validation Dependencies**:
+        - EXECUTE-VALIDATION depends on VALIDATE-REQUIRED, VALIDATE-LENGTH, and VALIDATE-PATTERN paragraphs in conditional sequence using nested IF statements
+        - VALIDATE-PATTERN depends on various pattern-specific validation paragraphs based on EVALUATE statement conditions
+        - Pattern validation paragraphs depend on format-specific validation paragraphs (VALIDATE-PHONE-FORMAT, VALIDATE-EMAIL-FORMAT, etc.)
+
+        **Character Set Validation Dependencies**:
+        - VALIDATE-ALPHABETIC-PATTERN and VALIDATE-NUMERIC-PATTERN depend on VALIDATE-CHARACTER-SET and VALIDATE-NUMERIC-SET respectively
+        - Both character set validation paragraphs depend on VALIDATE-CHARACTERS-AGAINST-SET for actual character validation logic
+
+        **Data Dependencies**:
+        - All validation paragraphs depend on VALIDATION-PARAMETERS data structure for input field information
+        - Validation execution depends on VALIDATION-RULES data structure for rule configuration
+        - Results are stored in VALIDATION-RESULTS data structure used by logging and display modules
+        - Pattern validation uses PATTERN-TABLES data for character set validation
+        - Error reporting uses ERROR-MESSAGES and SUCCESS-MESSAGES data structures
+
+        **File Dependencies**:
+        - LOG-VALIDATION-RESULT depends on successful execution of OPEN-FILES to write to VALIDATION-LOG
+        - Error logging capabilities depend on ERROR-LOG file being successfully opened
+        - CLOSE-FILES must be executed after all file operations are complete
+
+        **Shared Resource Dependencies**:
+        - Multiple paragraphs share working storage counters (WS-VALIDATION-COUNT, WS-PASS-COUNT, WS-FAIL-COUNT)
+        - Timestamp information from GET-CURRENT-DATE-TIME is used by both display and logging modules
+        - File status variables are shared between file operation paragraphs
+
+        The dependency structure ensures proper validation sequencing, error handling, and resource management while maintaining modular design principles.
+        ]]>
+    </ModuleDependencies>
+</ProgramStructureAndModules>
+
+<ControlFlowAndLogic>
+    <ControlFlowExplanation>
+        <![CDATA[
+        The DATAVAL program follows a structured sequential flow with the main control starting in the MAIN-PROGRAM paragraph. The execution sequence is:
+
+        1. MAIN-PROGRAM calls INITIALIZATION, DEMONSTRATE-VALIDATIONS, and CLEANUP in sequence, then terminates with STOP RUN.
+
+        2. INITIALIZATION performs three sequential operations:
+           - GET-CURRENT-DATE-TIME: Retrieves current date and time using COBOL functions
+           - OPEN-FILES: Opens VALIDATION-LOG and ERROR-LOG files in EXTEND mode with file status checking
+           - DISPLAY-HEADER: Displays program header information
+
+        3. DEMONSTRATE-VALIDATIONS executes a series of validation demonstrations in sequence:
+           - VALIDATE-ALPHABETIC-FIELDS
+           - VALIDATE-NUMERIC-FIELDS  
+           - VALIDATE-DATE-FIELDS
+           - VALIDATE-AMOUNT-FIELDS
+           - VALIDATE-PHONE-FIELDS
+           - VALIDATE-EMAIL-FIELDS
+           - VALIDATE-ZIPCODE-FIELDS
+           - VALIDATE-SSN-FIELDS
+           - VALIDATE-ACCOUNT-FIELDS
+           - VALIDATE-CUSTOMER-ID-FIELDS
+           - DISPLAY-VALIDATION-SUMMARY
+
+        4. Each validation type paragraph follows the same pattern: sets up test data (both valid and invalid examples), then calls VALIDATE-FIELD for each test case.
+
+        5. VALIDATE-FIELD orchestrates the validation process by calling:
+           - SET-VALIDATION-RULES: Sets validation parameters based on field type
+           - EXECUTE-VALIDATION: Performs the actual validation logic
+           - LOG-VALIDATION-RESULT: Writes results to validation log file
+           - DISPLAY-VALIDATION-RESULT: Shows results on screen
+
+        6. EXECUTE-VALIDATION follows a hierarchical validation approach:
+           - VALIDATE-REQUIRED: Checks if required fields are populated
+           - VALIDATE-LENGTH: Verifies field length constraints (only if required validation passes)
+           - VALIDATE-PATTERN: Performs pattern-specific validation (only if length validation passes)
+
+        7. VALIDATE-PATTERN uses an EVALUATE statement to route to specific pattern validation paragraphs based on validation type.
+
+        8. CLEANUP performs final operations:
+           - CLOSE-FILES: Closes both log files
+           - DISPLAY-SUMMARY: Shows final processing statistics
+
+        The program uses a PERFORM VARYING loop in VALIDATE-CHARACTERS-AGAINST-SET to iterate through each character in the field value for character set validation. The program maintains counters (WS-VALIDATION-COUNT, WS-PASS-COUNT, WS-FAIL-COUNT) throughout execution to track validation statistics.
+        ]]>
+    </ControlFlowExplanation>
+</ControlFlowAndLogic>
+
+
+<DecisionPointsAndConditionalLogic>
+    <MajorDecisionPoints>
+        <![CDATA[
+        The program contains several major decision points that control the validation flow:
+
+        1. File Status Checking in OPEN-FILES:
+           - Checks VALIDATION-STATUS and ERROR-STATUS after file open operations
+           - Determines whether to continue processing or terminate with return code 16
+
+        2. Validation Type Routing in SET-VALIDATION-RULES:
+           - Uses EVALUATE VP-VALIDATION-TYPE to set appropriate validation rules
+           - Routes to specific rule sets for AL, NU, AN, DT, TM, AM, PH, EM, ZC, SS, AC, CI types
+
+        3. Hierarchical Validation Logic in EXECUTE-VALIDATION:
+           - Sequential validation gates where each step depends on the previous step's success
+           - Required field validation → Length validation → Pattern validation
+
+        4. Pattern-Specific Validation Routing in VALIDATE-PATTERN:
+           - Uses EVALUATE VP-VALIDATION-TYPE to route to specific pattern validation routines
+           - Each validation type has its own specialized validation logic
+
+        5. Character Set Validation in VALIDATE-CHARACTERS-AGAINST-SET:
+           - Uses EVALUATE within a PERFORM VARYING loop to validate each character
+           - Checks characters against ALPHABETIC-CHARS or NUMERIC-CHARS based on validation type
+
+        6. Format-Specific Validation Decisions:
+           - Multiple conditional checks in phone, email, zipcode, SSN, account, and customer ID validation routines
+           - Each format has specific structural requirements that must be met
+
+        7. Result Logging Decision in LOG-VALIDATION-RESULT:
+           - Determines whether to log as pass or fail based on VR-IS-VALID flag
+           - Sets appropriate result codes and messages for the validation log
+        ]]>
+    </MajorDecisionPoints>
+    <DecisionPointsConditionsRulesExplain>
+        <![CDATA[
+        The decision points are governed by the following conditions and rules:
+
+        1. File Status Validation Rules:
+           - IF VALIDATION-STATUS NOT = '00' OR ERROR-STATUS NOT = '00': Sets return code to 16 and terminates
+           - This ensures proper file access before proceeding with validations
+
+        2. Validation Type Classification Rules:
+           - EVALUATE VP-VALIDATION-TYPE matches against 88-level conditions (VP-ALPHABETIC, VP-NUMERIC, etc.)
+           - Each type sets specific VR-MIN-LENGTH, VR-MAX-LENGTH, VR-REQUIRED, and VR-PATTERN values
+           - WHEN OTHER clause provides default validation rules for unrecognized types
+
+        3. Hierarchical Validation Gate Rules:
+           - VALIDATE-REQUIRED: IF VR-REQUIRED-YES AND VP-FIELD-VALUE = SPACES → validation fails
+           - VALIDATE-LENGTH: IF VR-FIELD-LENGTH < VR-MIN-LENGTH OR > VR-MAX-LENGTH → validation fails
+           - VALIDATE-PATTERN: Only executed if previous validations pass (VR-IS-VALID = 'Y')
+
+        4. Pattern Validation Routing Rules:
+           - EVALUATE VP-VALIDATION-TYPE routes to specific validation paragraphs
+           - Each WHEN clause corresponds to a different validation type requiring specialized logic
+
+        5. Character Set Validation Rules:
+           - PERFORM VARYING loop continues UNTIL VR-FIELD-LENGTH > FUNCTION LENGTH(VP-FIELD-VALUE) OR VR-IS-VALID = 'N'
+           - Within loop: IF VP-FIELD-VALUE(position:1) NOT IN character-set → validation fails
+           - Different character sets applied based on VP-VALIDATION-TYPE (ALPHABETIC-CHARS vs NUMERIC-CHARS)
+
+        6. Format-Specific Validation Rules:
+           - Phone: Must match XXX-XXX-XXXX pattern with numeric digits and hyphens in correct positions
+           - Email: Must contain both '@' and '.' characters
+           - ZIP Code: Must be either 5 numeric digits or 10 characters in XXXXX-XXXX format
+           - SSN: Must match XXX-XX-XXXX pattern with numeric digits and hyphens
+           - Account: Must be exactly 16 numeric characters
+           - Customer ID: Must be exactly 10 characters starting with 'CUST' followed by 6 numeric digits
+
+        7. Result Determination Rules:
+           - IF VR-IS-VALID = 'Y': Increments WS-PASS-COUNT, sets VAL-RESULT to 'P', uses success message
+           - IF VR-IS-VALID = 'N': Increments WS-FAIL-COUNT, sets VAL-RESULT to 'F', uses error message
+           - Each validation step can set VR-IS-VALID to 'N' and populate VR-ERROR-MESSAGE with specific error details
+
+        The program uses early termination logic where validation failures at any level prevent subsequent validation steps, improving efficiency and providing clear error reporting.
+        ]]>
+    </DecisionPointsConditionsRulesExplain>
+</DecisionPointsAndConditionalLogic>
+
+<DataFlowAndManipulation>
+    <DataFlow>
+        <![CDATA[
+        The DATAVAL program follows a structured data flow pattern for comprehensive data validation:
+
+        1. **Initialization Phase**:
+           - Program retrieves current date and time using FUNCTION CURRENT-DATE and FUNCTION CURRENT-TIME
+           - Opens two sequential files in EXTEND mode: VALIDATION-LOG and ERROR-LOG
+           - Displays program header with current date and time information
+
+        2. **Data Input and Processing**:
+           - Program uses hardcoded test data stored in VP-FIELD-VALUE for demonstration purposes
+           - Each validation test moves specific field names to VP-FIELD-NAME (e.g., 'CUSTOMER NAME', 'ACCOUNT BALANCE')
+           - Validation type codes are set in VP-VALIDATION-TYPE using 88-level conditions (AL for alphabetic, NU for numeric, DT for date, etc.)
+
+        3. **Validation Rule Application**:
+           - SET-VALIDATION-RULES paragraph establishes validation criteria based on VP-VALIDATION-TYPE
+           - Rules include minimum/maximum length constraints, required field indicators, and pattern specifications
+           - Different validation types have specific requirements (e.g., SSN requires exactly 11 characters, Account numbers require 16 digits)
+
+        4. **Multi-Level Validation Execution**:
+           - VALIDATE-REQUIRED: Checks if required fields contain data
+           - VALIDATE-LENGTH: Verifies field length against minimum and maximum constraints using FUNCTION LENGTH
+           - VALIDATE-PATTERN: Performs format-specific validation based on field type
+
+        5. **Pattern-Specific Validation**:
+           - Alphabetic fields: Validated against ALPHABETIC-CHARS pattern table
+           - Numeric fields: Checked against NUMERIC-CHARS pattern
+           - Date fields: Validated for YYYYMMDD format with range checking (year 1900-2100, month 01-12, day 01-31)
+           - Phone numbers: Verified for XXX-XXX-XXXX format
+           - Email addresses: Basic validation for presence of '@' and '.' characters
+           - ZIP codes: Supports both 5-digit and 9-digit (XXXXX-XXXX) formats
+           - SSN: Validates XXX-XX-XXXX format
+           - Account numbers: Requires exactly 16 numeric digits
+           - Customer IDs: Must be 10 characters starting with 'CUST' followed by 6 digits
+
+        6. **Result Processing and Logging**:
+           - Validation results stored in VR-IS-VALID ('Y' for pass, 'N' for fail)
+           - Error messages populated from predefined ERR-MSG-XX constants
+           - Results written to VALIDATION-LOG file with timestamp, field information, and validation outcome
+           - Pass/fail counters (WS-PASS-COUNT, WS-FAIL-COUNT) incremented accordingly
+
+        7. **Output and Reporting**:
+           - Real-time display of validation results showing field name and pass/fail status
+           - Comprehensive validation summary displaying total validations, pass count, and fail count
+           - Program cleanup includes closing both log files and displaying final processing summary
+        ]]>
+    </DataFlow>
+    <DataTransformations>
+        <![CDATA[
+        The DATAVAL program performs several data transformations and manipulations during the validation process:
+
+        1. **Date and Time Formatting**:
+           - Current date from FUNCTION CURRENT-DATE stored in WS-CURRENT-DATE (PIC X(08))
+           - Current time from FUNCTION CURRENT-TIME stored in WS-CURRENT-TIME (PIC X(06))
+           - Timestamp creation using FUNCTION CONCATENATE to combine date and time for log entries
+
+        2. **Field Length Calculation**:
+           - FUNCTION LENGTH applied to VP-FIELD-VALUE to determine actual field length
+           - Result stored in VR-FIELD-LENGTH (PIC 9(03)) for comparison against validation rules
+           - Length validation performed against VR-MIN-LENGTH and VR-MAX-LENGTH constraints
+
+        3. **Character-by-Character Analysis**:
+           - VALIDATE-CHARACTERS-AGAINST-SET performs iterative character validation
+           - Uses PERFORM VARYING loop with VR-FIELD-LENGTH as counter
+           - Individual characters extracted using substring notation VP-FIELD-VALUE(position:1)
+           - Characters compared against pattern tables (ALPHABETIC-CHARS, NUMERIC-CHARS)
+
+        4. **Format-Specific Data Parsing**:
+           - Date validation extracts year (positions 1:4), month (positions 5:6), and day (positions 7:8) components
+           - Time validation parses hours (positions 1:2), minutes (positions 3:4), and seconds (positions 5:6)
+           - Phone number validation separates area code (1:3), exchange (5:3), and number (9:4) with delimiter checking
+           - SSN validation extracts three segments (1:3, 5:2, 8:4) with hyphen validation at positions 4 and 7
+           - ZIP code validation handles both 5-digit format and extended 9-digit format with hyphen at position 6
+
+        5. **Validation State Management**:
+           - VR-IS-VALID flag toggled between 'Y' and 'N' based on validation outcomes
+           - VR-FIELD-TYPE assigned specific codes (A=Alphabetic, N=Numeric, D=Date, T=Time, etc.)
+           - Error message assignment from predefined constants (ERR-MSG-01 through ERR-MSG-13)
+
+        6. **Counter Accumulation**:
+           - WS-VALIDATION-COUNT incremented for each validation performed
+           - WS-PASS-COUNT and WS-FAIL-COUNT updated based on validation results
+           - Counters used for summary reporting and program statistics
+
+        7. **Log Record Construction**:
+           - VALIDATION-RECORD populated with validation details including timestamp, field name, field value, validation rule, result code, and error messages
+           - VAL-RESULT set to 'P' for pass or 'F' for fail based on VR-IS-VALID status
+           - Success messages (SUC-MSG-XX) assigned for passed validations
+
+        8. **Pattern Matching and Format Verification**:
+           - Email validation uses CONTAINS operator to verify presence of '@' and '.' characters
+           - Numeric validation ensures all characters fall within '0123456789' range
+           - Alphabetic validation restricts characters to upper and lowercase letters only
+           - Special format validations (SSN, phone, account) combine numeric checks with delimiter verification
+        ]]>
+    </DataTransformations>
+</DataFlowAndManipulation>
+
+
+
+</OverallProgramLogicAndFlow>
+
+
+
+<ProgramLogicAndFunctionality>
+
+<ProgramLogic1>
+     <![CDATA[
+     This rule implements a comprehensive data validation framework that determines whether input field values meet banking system quality standards through a multi-stage validation process. The rule operates by first establishing validation criteria based on the field type being validated, then executing a sequential series of validation checks to ensure data integrity and compliance with business requirements.
+
+The validation process begins by setting the initial validation status to invalid and clearing any previous error messages. The rule then performs three primary validation stages in sequence: required field validation, length validation, and pattern validation. Each stage must pass before proceeding to the next, implementing a fail-fast approach that stops validation at the first encountered error.
+
+During required field validation, the rule checks whether mandatory fields contain actual data values rather than empty spaces. If a required field is empty, the validation immediately fails with an appropriate error message. For non-required fields or fields containing data, the validation proceeds to the length validation stage.
+
+The length validation stage computes the actual field length and compares it against predefined minimum and maximum length boundaries specific to each field type. Fields that are too short or too long fail validation with corresponding error messages indicating whether the field falls below the minimum or exceeds the maximum allowed length.
+
+The pattern validation stage applies field-type-specific format and content rules. For alphabetic fields, the rule verifies that all characters fall within the acceptable alphabetic character set. For numeric fields, it ensures all characters are valid digits. For specialized fields like dates, times, phone numbers, email addresses, zip codes, social security numbers, account numbers, and customer identifiers, the rule applies specific format patterns and structural requirements unique to each data type.
+
+Throughout the validation process, the rule maintains detailed error tracking by capturing specific error messages that describe the nature of any validation failures. Upon successful completion of all validation stages, the rule sets the validation status to valid, assigns an appropriate field type classification code, and provides success confirmation messaging.
+
+The rule serves as a critical data quality gate within the banking system, ensuring that only properly formatted and complete data enters downstream processing systems, thereby maintaining data integrity and supporting reliable business operations.
+     ]]>
+</ProgramLogic1>
+
+<ProgramLogic2>
+     <![CDATA[
+     This rule implements a statistical tracking mechanism that maintains running totals of validation processing metrics within the banking system's data validation utility. The rule operates through three interconnected counters that collectively monitor data quality performance.
+
+The rule automatically increments a total validation counter by one each time any field validation operation is executed, regardless of whether the validation succeeds or fails. This provides a comprehensive count of all validation activities performed during program execution.
+
+Additionally, the rule maintains separate success and failure counters through conditional logic. When a field validation meets all specified criteria and passes successfully, the rule increments a pass counter by one. Conversely, when a field validation fails to meet the established requirements, the rule increments a fail counter by one.
+
+These three statistical measures work together to enable the banking system to calculate validation success rates, monitor data quality trends, and generate summary reports for audit and quality assurance purposes. The rule ensures that every validation operation is properly accounted for in exactly one of two outcome categories while maintaining an accurate total count of all processing activities.
+     ]]>
+</ProgramLogic2>
+
+<ProgramLogic3>
+     <![CDATA[
+     This rule establishes a comprehensive audit trail mechanism that automatically captures and logs complete validation transaction details for every data validation operation performed within the banking system. When any field validation is executed, the rule systematically records six critical pieces of information to create a permanent audit record.
+
+The rule generates a precise timestamp by combining the current system date and time to establish exactly when each validation event occurred, ensuring chronological traceability for regulatory compliance purposes. It captures the descriptive name of the data field being validated to provide clear identification of which banking data element was processed, such as customer names, account numbers, or social security numbers.
+
+The actual data content that underwent validation is preserved in the log to maintain a complete record of what specific values were tested against business validation standards. The rule documents which validation pattern or standard was applied during the process, recording details such as alphabetic-only requirements, sixteen-digit account number formats, or social security number formatting rules.
+
+A binary result indicator is stored to immediately communicate whether the validation passed or failed, providing quick status assessment for each validation attempt. Finally, the rule captures either success confirmation messages for passed validations or specific diagnostic error details for failed validations, delivering actionable information for troubleshooting and compliance verification.
+
+This systematic logging approach ensures that every validation operation in the banking system generates a complete, timestamped audit record that supports regulatory reporting requirements, enables operational troubleshooting, and provides comprehensive compliance verification capabilities for banking authorities and internal quality assurance processes.
+     ]]>
+</ProgramLogic3>
+
+<ProgramLogic4>
+     <![CDATA[
+     This rule establishes a comprehensive error logging mechanism that automatically captures and records system-level failures and exceptions during banking system operations. When any error condition occurs during program execution, the rule triggers the creation of a structured error record that documents the complete context of the failure.
+
+The rule captures the precise date and time when the error occurred, providing temporal tracking capabilities essential for system monitoring and pattern analysis. It records the specific program name where the failure originated, enabling targeted identification of problematic system components and facilitating focused debugging efforts.
+
+The rule documents a human-readable description of the error condition, explaining what went wrong in terms that support personnel and developers can quickly understand. Additionally, it captures detailed contextual information about the error circumstances, including relevant data values, processing states, and environmental conditions that contributed to the failure.
+
+This comprehensive error documentation supports proactive system monitoring by maintaining a complete audit trail of system issues. The rule enables effective debugging and troubleshooting by providing all necessary information for root cause analysis. It facilitates maintenance activities by identifying recurring problems and system components requiring attention.
+
+The rule ensures banking system reliability by creating accountability for system failures and supporting continuous improvement efforts. It maintains operational continuity by enabling rapid problem identification and resolution, which is critical for banking operations where system availability and data integrity are paramount business requirements.
+     ]]>
+</ProgramLogic4>
+
+<ProgramLogic5>
+     <![CDATA[
+     This rule establishes a critical file access validation mechanism that ensures the data validation utility program cannot operate without proper access to its essential logging infrastructure. When the program attempts to initialize its logging capabilities during startup, it must successfully open two critical log files - the validation log and the error log. If either of these file operations fails, as indicated by a file status code other than successful completion, the rule immediately sets the program return code to 16 and terminates program execution. This rule serves as a fail-safe mechanism that prevents the validation utility from running in a compromised state where it cannot properly record validation results or error conditions. The return code of 16 serves as a standardized indicator to the operating environment that the program encountered a file access failure during initialization, allowing calling systems or operators to take appropriate corrective action. This rule ensures data integrity and maintains audit trail requirements by preventing any validation processing from occurring when the logging infrastructure is unavailable.
+     ]]>
+</ProgramLogic5>
+
+
+
+</ProgramLogicAndFunctionality>
+
+
+
+<TheDataFlowAndDataDependencies>
+
+<DataFlow>
+<![CDATA[
+The DATAVAL.cbl program processes data through the following flows:
+
+1. **Initialization Data Flow:**
+   - System date/time → WS-CURRENT-DATE and WS-CURRENT-TIME via FUNCTION CURRENT-DATE and FUNCTION CURRENT-TIME
+   - File status codes → VALIDATION-STATUS and ERROR-STATUS during file opening operations
+   - Program name 'DATAVAL' → WS-PROGRAM-NAME for identification
+
+2. **Validation Parameter Setup Flow:**
+   - Field names (e.g., 'CUSTOMER NAME', 'ACCOUNT BALANCE') → VP-FIELD-NAME
+   - Test values (e.g., 'John Smith', '1000.50') → VP-FIELD-VALUE
+   - Validation type codes (e.g., 'AL', 'NU', 'DT') → VP-VALIDATION-TYPE
+   - Validation rules configuration → VR-MIN-LENGTH, VR-MAX-LENGTH, VR-REQUIRED, VR-PATTERN based on validation type
+
+3. **Core Validation Processing Flow:**
+   - VP-FIELD-VALUE → length calculation → VR-FIELD-LENGTH via FUNCTION LENGTH
+   - Field content → character-by-character validation against pattern tables (ALPHABETIC-CHARS, NUMERIC-CHARS)
+   - Validation results → VR-IS-VALID ('Y'/'N') and VR-ERROR-MESSAGE
+   - Error message constants (ERR-MSG-01 through ERR-MSG-13) → VR-ERROR-MESSAGE based on validation failure type
+
+4. **Logging Data Flow:**
+   - Validation parameters and results → VALIDATION-RECORD structure:
+     - WS-CURRENT-DATE + WS-CURRENT-TIME → VAL-TIMESTAMP
+     - VP-FIELD-NAME → VAL-FIELD-NAME
+     - VP-FIELD-VALUE → VAL-FIELD-VALUE
+     - VR-PATTERN → VAL-VALIDATION-RULE
+     - VR-IS-VALID → VAL-RESULT ('P'/'F')
+     - VR-ERROR-MESSAGE or SUC-MSG-01 → VAL-ERROR-MESSAGE
+   - VALIDATION-RECORD → VALIDATION.LOG file via WRITE operation
+
+5. **Counter Management Flow:**
+   - Each validation execution → WS-VALIDATION-COUNT increment
+   - Successful validations → WS-PASS-COUNT increment
+   - Failed validations → WS-FAIL-COUNT increment
+
+6. **Display Output Flow:**
+   - Validation results → console display showing field name and pass/fail status
+   - Summary counters → final summary display with totals
+
+7. **Specialized Format Validation Flows:**
+   - Phone numbers: VP-FIELD-VALUE → pattern check for XXX-XXX-XXXX format
+   - Email addresses: VP-FIELD-VALUE → '@' and '.' presence validation
+   - ZIP codes: VP-FIELD-VALUE → 5-digit or 9-digit with hyphen format validation
+   - SSN: VP-FIELD-VALUE → XXX-XX-XXXX format validation
+   - Account numbers: VP-FIELD-VALUE → 16-digit numeric validation
+   - Customer IDs: VP-FIELD-VALUE → 'CUST' prefix + 6-digit numeric validation
+   - Dates: VP-FIELD-VALUE → YYYYMMDD format with range validation (1900-2100)
+   - Times: VP-FIELD-VALUE → HHMMSS format with valid time range validation
+]]>
+</DataFlow>
+
+<DataDependency>
+<![CDATA[
+The DATAVAL.cbl program has the following critical data dependencies:
+
+1. **File Status Dependencies:**
+   - VALIDATION-STATUS must equal '00' for successful VALIDATION.LOG file operations
+   - ERROR-STATUS must equal '00' for successful ERROR.LOG file operations
+   - File operation failures set WS-RETURN-CODE to 16 and terminate program execution
+
+2. **Validation Type Dependencies:**
+   - VP-VALIDATION-TYPE determines validation rule configuration in SET-VALIDATION-RULES
+   - Each validation type ('AL', 'NU', 'DT', 'TM', 'AM', 'PH', 'EM', 'ZC', 'SS', 'AC', 'CI') maps to specific:
+     - Minimum and maximum length requirements (VR-MIN-LENGTH, VR-MAX-LENGTH)
+     - Required field status (VR-REQUIRED)
+     - Pattern validation rules (VR-PATTERN)
+
+3. **Sequential Validation Dependencies:**
+   - VALIDATE-REQUIRED must pass before VALIDATE-LENGTH is executed
+   - VALIDATE-LENGTH must pass before VALIDATE-PATTERN is executed
+   - VR-IS-VALID status controls validation flow progression
+
+4. **Pattern Table Dependencies:**
+   - ALPHABETIC-CHARS table dependency for alphabetic validation
+   - NUMERIC-CHARS table dependency for numeric validation
+   - Character validation loops depend on these predefined character sets
+
+5. **Counter Dependencies:**
+   - WS-VALIDATION-COUNT increments for each validation attempt
+   - WS-PASS-COUNT and WS-FAIL-COUNT depend on VR-IS-VALID status
+   - Summary calculations depend on accurate counter maintenance
+
+6. **Error Message Dependencies:**
+   - VR-ERROR-MESSAGE population depends on specific validation failure types
+   - Error message constants (ERR-MSG-01 through ERR-MSG-13) must correspond to validation failure scenarios
+   - Success message (SUC-MSG-01) used when VR-IS-VALID = 'Y'
+
+7. **Format-Specific Dependencies:**
+   - Date validation depends on year range (1900-2100), month range (01-12), day range (01-31)
+   - Time validation depends on hour range (00-23), minute range (00-59), second range (00-59)
+   - Phone validation depends on specific positions being numeric and hyphens in correct positions
+   - Email validation depends on presence of '@' and '.' characters
+   - ZIP code validation depends on length being exactly 5 or 10 characters with proper formatting
+   - SSN validation depends on XXX-XX-XXXX format with numeric sections and hyphens
+   - Account validation depends on exactly 16 numeric characters
+   - Customer ID validation depends on 'CUST' prefix and 6-digit numeric suffix
+
+8. **Logging Dependencies:**
+   - VAL-RESULT depends on VR-IS-VALID status ('Y' → 'P', 'N' → 'F')
+   - VAL-ERROR-MESSAGE content depends on validation success/failure status
+   - WRITE operations depend on successful file opening
+
+9. **Business Rule Dependencies:**
+   - Field length validation depends on VR-MIN-LENGTH and VR-MAX-LENGTH boundaries
+   - Required field validation depends on VR-REQUIRED setting and field content
+   - Pattern validation depends on field type and corresponding validation logic
+]]>
+</DataDependency>
+
+
+
+
+
+</TheDataFlowAndDataDependencies>
+
+
+
+<DatabaseInformation>
+
+<DatabaseOverview>
+<![CDATA[
+N/A
+
+This COBOL program does not interact with any database tables. The program is a data validation utility that works with sequential files (VALIDATION.LOG and ERROR.LOG) for logging purposes, but does not perform any database operations or access database tables.
+]]>
+</DatabaseOverview>
+
+
+<DatabaseSchema>
+<![CDATA[
+N/A
+]]>
+</DatabaseSchema>
+
+
+<SQLQueriesAndCommands>
+<![CDATA[
+N/A
+
+The DATAVAL.cbl program does not contain any SQL statements, cursors, commands, or transaction logic. This program is a standalone data validation utility that operates on in-memory data structures and writes to sequential files (VALIDATION.LOG and ERROR.LOG) rather than interacting with database tables. All data processing is performed using standard COBOL operations without any embedded SQL or database connectivity.
+]]>
+</SQLQueriesAndCommands>
+
+<DataFlow>
+<![CDATA[
+N/A
+
+The DATAVAL.cbl program does not interact with any database tables. The program operates as a standalone validation utility that:
+
+1. Reads hardcoded test data from working storage variables
+2. Performs various validation routines on different data types (alphabetic, numeric, date, amount, phone, email, zip code, SSN, account numbers, and customer IDs)
+3. Writes validation results to sequential log files (VALIDATION.LOG and ERROR.LOG)
+4. Displays results to the console
+
+All data flow is internal to the program using working storage variables and file I/O operations, with no database connectivity or table interactions present.
+]]>
+</DataFlow>
+
+
+
+
+
+</DatabaseInformation>
+
+
+
+<ErrorAndAbendHandling>
+
+<OverallStrategy>
+<![CDATA[
+The DATAVAL.cbl program implements a comprehensive error handling strategy focused on data validation and file operation management. The overall approach includes:
+
+1. **Preventive Validation**: The program uses a structured validation framework that checks data against predefined rules before processing, preventing errors from propagating through the system.
+
+2. **File Status Monitoring**: All file operations are monitored using file status codes (VALIDATION-STATUS and ERROR-STATUS) to detect and handle file access issues immediately.
+
+3. **Graceful Degradation**: When critical errors occur (such as file access failures), the program sets appropriate return codes and terminates gracefully using STOP RUN statements.
+
+4. **Comprehensive Logging**: The program maintains detailed logs of both successful validations and failures, providing audit trails and debugging information.
+
+5. **Structured Error Classification**: Errors are categorized by type (validation errors, file errors) with specific error messages and handling procedures for each category.
+]]>
+</OverallStrategy>
+
+<CommonErrorConditions>
+<![CDATA[
+The program is designed to handle the following common error conditions:
+
+**File Operation Errors:**
+- File access failures when opening validation log files
+- File access failures when opening error log files
+- File write failures during logging operations
+
+**Data Validation Errors:**
+- Required field validation failures (empty mandatory fields)
+- Field length validation errors (exceeding maximum or below minimum length requirements)
+- Character set validation errors (invalid characters for field type)
+- Format-specific validation errors including:
+  - Invalid date formats (non-YYYYMMDD format or invalid date values)
+  - Invalid time formats (non-HHMMSS format or invalid time values)
+  - Invalid phone number formats (incorrect XXX-XXX-XXXX pattern)
+  - Invalid email formats (missing @ symbol or domain extension)
+  - Invalid ZIP code formats (incorrect 5-digit or 9-digit with hyphen format)
+  - Invalid SSN formats (incorrect XXX-XX-XXXX pattern)
+  - Invalid account number formats (non-16 digit numeric format)
+  - Invalid customer ID formats (incorrect CUSTXXXXXX pattern)
+  - Invalid amount formats (non-numeric values with decimal points)
+
+**System-Level Errors:**
+- Date/time function failures
+- Memory allocation issues during field processing
+]]>
+</CommonErrorConditions>
+
+<ErrorLoggingMechanisms>
+<![CDATA[
+The program implements a dual-logging mechanism for comprehensive error tracking:
+
+**Validation Log (VALIDATION.LOG):**
+- Records all validation attempts with detailed information including:
+  - Timestamp of validation attempt
+  - Field name being validated
+  - Field value being tested
+  - Validation rule applied
+  - Result status (Pass/Fail)
+  - Error message or success confirmation
+- Uses sequential file organization with extend access mode
+- Writes VALIDATION-RECORD structure for each validation attempt
+
+**Error Log (ERROR.LOG):**
+- Designed for system-level error logging
+- Contains ERROR-RECORD structure with:
+  - Error timestamp
+  - Program name identification
+  - Detailed error messages
+  - Additional error context and details
+- Uses sequential file organization with extend access mode
+
+**Logging Process:**
+- File status codes are checked after each file operation
+- Failed file operations trigger immediate program termination with return code 16
+- All validation results are logged regardless of pass/fail status
+- Counters maintain statistics for total validations, passes, and failures
+- Logging occurs through the LOG-VALIDATION-RESULT paragraph for each field validation
+]]>
+</ErrorLoggingMechanisms>
+
+<UserNotificationsAndInterfaceHandling>
+<![CDATA[
+The program provides multiple levels of user notification and interface handling:
+
+**Console Display Output:**
+- Program header information including current date and time
+- Real-time validation progress messages for each validation category
+- Individual field validation results showing pass/fail status
+- Detailed error messages displayed immediately when validation failures occur
+- Comprehensive validation summary showing total counts of passed and failed validations
+- Final processing summary with return code information
+
+**Structured Error Messages:**
+- Predefined error message constants (ERR-MSG-01 through ERR-MSG-13) provide consistent, descriptive error descriptions
+- Success message constants (SUC-MSG-01 through SUC-MSG-03) confirm successful operations
+- Error messages are displayed both to console and logged to files for permanent record
+
+**Return Code Management:**
+- WS-RETURN-CODE field tracks overall program execution status
+- Return code 16 indicates critical file operation failures
+- Return code 0 indicates successful program completion
+- Return codes provide programmatic interface for batch job monitoring and error detection
+
+**User Interface Flow:**
+- Sequential display of validation categories keeps users informed of progress
+- Immediate feedback for each validation attempt
+- Summary information provides overall program execution results
+- Error details are preserved in log files for later analysis and troubleshooting
+]]>
+</UserNotificationsAndInterfaceHandling>
+
+
+
+</ErrorAndAbendHandling>
+
+
+
+<TheInputAndOutputProcessing>
+
+<InputRequirements>
+    <InputDataTypeAndSignificance>
+        <![CDATA[
+        The DATAVAL program does not process external input files or user input directly. Instead, it operates on hardcoded test data values that are embedded within the program logic to demonstrate various validation scenarios. The input data consists of:
+
+        1. Field Values for Validation Testing:
+           - Customer names (alphabetic data): "John Smith", "John123"
+           - Account balances (numeric data): "1000.50", "1000.50A"
+           - Birth dates (date format): "19850115", "1985-01-15"
+           - Transaction amounts (monetary values): "1500.75", "-1500.75"
+           - Phone numbers: "555-123-4567", "555-ABC-4567"
+           - Email addresses: "john.smith@email.com", "invalid-email"
+           - ZIP codes: "12345", "12345-6789"
+           - Social Security Numbers: "123-45-6789", "123-45-678"
+           - Account numbers: "1234567890123456", "123456789012345"
+           - Customer IDs: "CUST001234", "CUST00123"
+
+        2. Validation Parameters:
+           - Field names identifying the data being validated
+           - Validation types (AL=Alphabetic, NU=Numeric, DT=Date, AM=Amount, PH=Phone, EM=Email, ZC=ZIP Code, SS=SSN, AC=Account, CI=Customer ID)
+           - Validation rules including minimum/maximum lengths, required field indicators, and pattern specifications
+
+        The significance of this input data is to demonstrate comprehensive data validation capabilities for a banking system, testing both valid and invalid data scenarios to ensure the validation logic works correctly.
+        ]]>
+    </InputDataTypeAndSignificance>
+    
+</InputRequirements>
+
+<OutputSpecifications>
+    <OutputPurposeAndDownstreamUsage>
+        <![CDATA[
+        The DATAVAL program generates two primary types of output:
+
+        1. VALIDATION-LOG File (VALIDATION.LOG):
+           - Purpose: Records detailed validation results for audit trail and compliance tracking
+           - Downstream usage: Used by banking system administrators and auditors to review data validation activities, track validation patterns, and ensure data quality compliance
+           - Contains comprehensive validation history for regulatory reporting and system monitoring
+
+        2. ERROR-LOG File (ERROR.LOG):
+           - Purpose: Captures system-level errors and exceptions during validation processing
+           - Downstream usage: Used by system administrators and support teams for troubleshooting, error analysis, and system maintenance
+           - Supports incident management and system reliability monitoring
+
+        3. Console Display Output:
+           - Purpose: Provides real-time feedback during validation execution
+           - Downstream usage: Used by operators and developers for immediate validation status monitoring and debugging
+           - Includes validation summaries, field-by-field results, and processing statistics
+
+        4. Return Codes:
+           - Purpose: Indicates overall program execution status
+           - Downstream usage: Used by job control systems and batch processing frameworks to determine program success/failure and trigger appropriate downstream actions
+        ]]>
+    </OutputPurposeAndDownstreamUsage>
+    <OutputFormatAndStructure>
+        <FormattingRules>
+            <![CDATA[
+            1. VALIDATION-LOG Formatting Rules:
+               - Fixed-length record format with specific field positions
+               - Timestamp format: Date and time concatenated with space separator
+               - Field names: Left-justified, 30 characters maximum
+               - Field values: Left-justified, 50 characters maximum
+               - Validation rules: Descriptive text, 50 characters maximum
+               - Result indicator: Single character ('P' for Pass, 'F' for Fail)
+               - Error messages: Left-justified, 100 characters maximum
+
+            2. ERROR-LOG Formatting Rules:
+               - Fixed-length record format
+               - Timestamp: 20-character date/time stamp
+               - Program name: 8-character program identifier
+               - Error messages: 100-character descriptive text
+               - Error details: 200-character extended information
+
+            3. Console Display Formatting Rules:
+               - Header sections with underline separators (=)
+               - Field validation results: "Field Name: PASS" or "Field Name: FAIL - Error Message"
+               - Summary sections with labeled counters
+               - Consistent spacing and alignment for readability
+               - Structured output with clear section divisions
+            ]]>
+        </FormattingRules>
+        <Structure>
+            <![CDATA[
+            1. VALIDATION-RECORD Structure (251 characters total):
+               - VAL-TIMESTAMP (20 chars): Date and time of validation
+               - VAL-FIELD-NAME (30 chars): Name of field being validated
+               - VAL-FIELD-VALUE (50 chars): Actual field value tested
+               - VAL-VALIDATION-RULE (50 chars): Description of validation rule applied
+               - VAL-RESULT (1 char): Pass/Fail indicator with level-88 conditions
+               - VAL-ERROR-MESSAGE (100 chars): Detailed error or success message
+
+            2. ERROR-RECORD Structure (328 characters total):
+               - ERROR-TIMESTAMP (20 chars): Error occurrence timestamp
+               - ERROR-PROGRAM (8 chars): Program identifier
+               - ERROR-MESSAGE (100 chars): Primary error description
+               - ERROR-DETAILS (200 chars): Extended error information
+
+            3. Console Output Structure:
+               - Program header with title, date, and time
+               - Validation section headers for each data type
+               - Individual field validation results
+               - Validation summary with counts (total, passed, failed)
+               - Processing summary with final statistics and return code
+
+            4. File Organization:
+               - Sequential file organization for both log files
+               - Sequential access mode for append operations
+               - File status monitoring for error detection
+               - EXTEND mode opening for continuous logging
+            ]]>
+        </Structure>
+    </OutputFormatAndStructure>
+</OutputSpecifications>
+
+<ErrorHandling>
+    <InputDataErrorsHandling>
+        <![CDATA[
+        The program implements comprehensive error handling for input data validation issues:
+
+        1. Missing Data Handling:
+           - Detects empty or space-filled required fields using VR-REQUIRED-YES condition
+           - Sets VR-IS-VALID to 'N' and assigns ERR-MSG-01 ("FIELD IS REQUIRED BUT EMPTY")
+           - Continues processing to identify all validation failures
+
+        2. Format Error Handling:
+           - Length violations: Captures fields exceeding maximum length (ERR-MSG-02) or below minimum length (ERR-MSG-03)
+           - Character set violations: Identifies invalid characters using ERR-MSG-04 ("FIELD CONTAINS INVALID CHARACTERS")
+           - Pattern-specific errors: Assigns specific error messages for each validation type (ERR-MSG-05 through ERR-MSG-13)
+
+        3. Invalid Value Handling:
+           - Date validation: Checks year (1900-2100), month (01-12), and day (01-31) ranges
+           - Time validation: Validates hour (00-23), minute (00-59), and second (00-59) ranges
+           - Format-specific validation: Phone numbers, email addresses, ZIP codes, SSN, account numbers, and customer IDs
+
+        4. Error Notification and Corrective Actions:
+           - Logs all validation failures to VALIDATION-LOG with detailed error messages
+           - Displays real-time error information to console with field name and specific error description
+           - Maintains error counters (WS-FAIL-COUNT) for summary reporting
+           - Continues processing all fields to provide comprehensive validation results
+           - Does not terminate processing on individual field failures, allowing complete validation assessment
+        ]]>
+    </InputDataErrorsHandling>
+    <OutputErrorsHandling>
+        <![CDATA[
+        The program implements robust error handling for output generation issues:
+
+        1. File Opening Errors:
+           - Monitors VALIDATION-STATUS and ERROR-STATUS file status codes
+           - Terminates program execution with return code 16 if file opening fails
+           - Prevents data loss by checking file accessibility before processing
+
+        2. File Writing Error Prevention:
+           - Uses EXTEND mode for log files to append new records without overwriting existing data
+           - Implements sequential file organization for reliable record writing
+           - Maintains file status monitoring throughout processing
+
+        3. Output Generation Error Handling:
+           - Validates successful file operations before proceeding with validation logic
+           - Ensures proper file closure in CLEANUP section to prevent data corruption
+           - Maintains data integrity through structured file handling procedures
+
+        4. Error Notification and Corrective Actions:
+           - Sets WS-RETURN-CODE to 16 for file operation failures
+           - Provides immediate program termination on critical file errors to prevent data inconsistency
+           - Implements proper file closure procedures in CLEANUP section
+           - Uses STOP RUN statements for controlled program termination on critical errors
+           - Maintains processing continuity for non-critical validation errors while ensuring output integrity
+
+        5. Recovery Procedures:
+           - Structured cleanup procedures ensure proper resource deallocation
+           - File status checking prevents writing to inaccessible files
+           - Return code setting enables external job control systems to detect and respond to failures
+        ]]>
+    </OutputErrorsHandling>
+</ErrorHandling>
+
+
+
+
+
+</TheInputAndOutputProcessing>
+
+
+
+<IntegrationInformation>
+
+<IntegrationOverview>
+    <![CDATA[
+    No CICS, IMS transaction system, MQ or 3rd party integration systems are found in the DATAVAL.cbl program. The program operates as a standalone data validation utility that only interacts with local sequential files for logging purposes.
+    ]]>
+    <PurposeOfIntegration>
+        <![CDATA[
+        N/A
+        ]]>
+    </PurposeOfIntegration>
+    <IntegrationInteractions>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationInteractions>
+</IntegrationOverview>
+<IntegrationType>
+    <![CDATA[
+    N/A
+    ]]>
+</IntegrationType>
+<InteractedExternalSystems>
+    <![CDATA[
+    N/A
+    ]]>
+</InteractedExternalSystems>
+<ExternalSystemIntegration>
+    <SystemType>
+        <![CDATA[
+        N/A
+        ]]>
+    </SystemType>
+    <TechStack>
+        <![CDATA[
+        N/A
+        ]]>
+    </TechStack>
+    <IntegrationRoleOfExternalSystem>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationRoleOfExternalSystem>
+</ExternalSystemIntegration>
+<ExternalSystemDataFlow>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemDataFlow>
+<ExternalSystemInterface>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemInterface>
+
+
+
+
+
+</IntegrationInformation>
+
+
+
+<ScreenDocumentation>
+
+This program does not have any screen.
+
+</ScreenDocumentation>
+
+
+
+<ProgramsCalled>
+
+<ApplicationPrograms>
+N/A
+</ApplicationPrograms>
+<SystemPrograms>
+N/A
+</SystemPrograms>
+<MissingPrograms>
+N/A
+</MissingPrograms>
+
+</ProgramsCalled>
+
+</Documentation>

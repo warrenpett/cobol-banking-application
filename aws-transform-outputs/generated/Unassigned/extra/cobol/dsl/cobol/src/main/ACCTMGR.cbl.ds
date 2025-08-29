@@ -1,0 +1,70 @@
+options {
+	initDefaultByte : 0,
+	legacySystem : ZOS,
+	outDD : STDOUT,
+	dateFormatMode : ISO
+}
+
+#  ACCOUNT MANAGEMENT PROGRAM
+#  This program handles customer account creation, updates, and del
+#  It demonstrates various COBOL constructs and business logic patt
+file CUSTOMER-FILE "../../data/CUSTOMER.DAT"
+	structure {
+		organization : recordSequential,
+		accessMode : sequential,
+		fileStatus : CUSTOMER-STATUS
+	}
+	{
+		CUSTOMER-RECORD : {
+			CUST-ID : alphanumeric(length : 10),
+			CUST-NAME : alphanumeric(length : 50),
+			CUST-ADDRESS : alphanumeric(length : 100),
+			CUST-PHONE : alphanumeric(length : 15),
+			CUST-STATUS : alphanumeric(length : 1)
+		}
+	}
+
+file ACCOUNT-FILE "../../data/ACCOUNT.DAT"
+	structure {
+		organization : lineSequential,
+		accessMode : sequential,
+		fileStatus : ACCOUNT-STATUS
+	}
+	{
+		ACCOUNT-RECORD : {
+			ACCT-NUMBER : alphanumeric(length : 16),
+			ACCT-CUSTOMER-ID : alphanumeric(length : 10),
+			ACCT-NAME : alphanumeric(length : 40),
+			ACCT-TYPE : alphanumeric(length : 2),
+			ACCT-BALANCE : zoned(integerSize : 15, fractionalSize : 0),
+			ACCT-STATUS : alphanumeric(length : 1),
+			ACCT-OPEN-DATE : alphanumeric(length : 8)
+		}
+	}
+
+working storage {
+	WS-VARIABLES : {
+		WS-RETURN-CODE : zoned(integerSize : 4, fractionalSize : 0) default value 0,
+		WS-TOTAL-ACCOUNTS : zoned(integerSize : 5, fractionalSize : 0) default value 0,
+		WS-CURRENT-DATE : alphanumeric(length : 8)
+	},
+	WS-FILE-STATUS : {
+		CUSTOMER-STATUS : alphanumeric(length : 2),
+		ACCOUNT-STATUS : alphanumeric(length : 2)
+	},
+	WS-INPUT-FIELDS : {
+		IN-ACTION : alphanumeric(length : 1),
+		IN-CUSTOMER-ID : alphanumeric(length : 10),
+		IN-ACCOUNT-NUMBER : alphanumeric(length : 16),
+		IN-ACCOUNT-NAME : alphanumeric(length : 40),
+		IN-ACCOUNT-TYPE : alphanumeric(length : 2),
+		IN-ACCOUNT-BALANCE : zoned(integerSize : 12, fractionalSize : 2)
+	},
+	WS-TEMP-STORAGE : {
+		WS-CUSTOMER-FOUND : alphanumeric(length : 1) default value "N",
+		WS-ACCOUNT-FOUND : alphanumeric(length : 1) default value "N",
+		WS-COMMAND : alphanumeric(length : 200)
+	},
+	exitParagraphThroughPerform : boolean(batype)
+}
+

@@ -1,0 +1,15 @@
+{
+  "name": "INTEREST-LOG.cpy",
+  "relPath": "cobol/copybooks/INTEREST-LOG.cpy",
+  "nbLines": 10,
+  "language": "FRAGMENT",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "status": "IGNORED",
+    "outputs": [],
+    "tags": [
+      "FRAGMENT"
+    ]
+  }
+}

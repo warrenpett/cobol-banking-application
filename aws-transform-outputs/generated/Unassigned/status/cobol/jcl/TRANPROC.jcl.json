@@ -1,0 +1,28 @@
+{
+  "name": "TRANPROC.jcl",
+  "relPath": "cobol/jcl/TRANPROC.jcl",
+  "nbLines": 53,
+  "language": "JCL",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "startDate": "2025-08-26 19:52:12.821",
+    "endDate": "2025-08-26 19:52:13.280",
+    "status": "SUCCESS",
+    "outputs": [
+      "jcl/groovy/cobol/jcl/TRANPROC.jcl.groovy",
+      "jcl/prepro/cobol/jcl/TRANPROC.jcl.prepro"
+    ],
+    "tags": []
+  },
+  "generate": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "patches": [],
+    "startDate": "2025-08-26 19:52:50.405",
+    "endDate": "2025-08-26 19:52:53.110",
+    "status": "SUCCESS",
+    "outputs": [],
+    "tags": []
+  }
+}

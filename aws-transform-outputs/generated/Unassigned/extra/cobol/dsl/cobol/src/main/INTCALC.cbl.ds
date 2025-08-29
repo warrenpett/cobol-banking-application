@@ -1,0 +1,55 @@
+options {
+	initDefaultByte : 0,
+	legacySystem : ZOS,
+	outDD : STDOUT,
+	dateFormatMode : ISO
+}
+
+file ACCOUNT-FILE "../../data/ACCOUNT.DAT"
+	structure {
+		organization : lineSequential,
+		accessMode : sequential,
+		fileStatus : ACCOUNT-STATUS
+	}
+	{
+		FILE-ACCOUNT-RECORD : alphanumeric(length : 91)
+	}
+
+working storage {
+	FILE-STATUS-FIELDS : {
+		ACCOUNT-STATUS : alphanumeric(length : 2)
+	},
+	WORKING-VARIABLES : {
+		WS-CURRENT-DATE : alphanumeric(length : 8),
+		WS-RETURN-CODE : zoned(integerSize : 2, fractionalSize : 0) default value 0,
+		WS-ERROR-COUNT : zoned(integerSize : 3, fractionalSize : 0) default value 0,
+		WS-SUCCESS-COUNT : zoned(integerSize : 3, fractionalSize : 0) default value 0,
+		WS-TOTAL-ACCOUNTS : zoned(integerSize : 5, fractionalSize : 0) default value 0,
+		WS-TOTAL-INTEREST : zoned(integerSize : 12, fractionalSize : 2) default value 0
+	},
+	CALCULATION-PARAMETERS : {
+		CP-INTEREST-RATE : zoned(integerSize : 3, fractionalSize : 4) default value 0.05,
+		CP-INTEREST-AMOUNT : zoned(integerSize : 12, fractionalSize : 2),
+		CP-DAYS-SINCE-LAST-INT : zoned(integerSize : 3, fractionalSize : 0) default value 30,
+		CP-DAYS-IN-YEAR : zoned(integerSize : 3, fractionalSize : 0) default value 365,
+		CP-MINIMUM-INTEREST : zoned(integerSize : 5, fractionalSize : 2) default value 0.01
+	},
+	CONVERTED-BALANCE : zoned(integerSize : 12, fractionalSize : 2),
+	TEMPORARY-STORAGE : {
+		TEMP-ACCOUNT-RECORD : {
+			TEMP-ACCT-NUMBER : alphanumeric(length : 16),
+			TEMP-ACCT-CUSTOMER-ID : alphanumeric(length : 10),
+			TEMP-ACCT-NAME : alphanumeric(length : 40),
+			TEMP-ACCT-TYPE : alphanumeric(length : 2),
+			TEMP-ACCT-CURRENT-BALANCE : zoned(integerSize : 14, fractionalSize : 0),
+			TEMP-ACCT-STATUS : alphanumeric(length : 1),
+			TEMP-ACCT-OPEN-DATE : alphanumeric(length : 8)
+		}
+	},
+	VALIDATION-FLAGS : {
+		VAL-ACCOUNT-ACTIVE : alphanumeric(length : 1) default value "N",
+		VAL-BALANCE-ELIGIBLE : alphanumeric(length : 1) default value "N",
+		VAL-ACCOUNT-TYPE : alphanumeric(length : 1) default value "N"
+	}
+}
+

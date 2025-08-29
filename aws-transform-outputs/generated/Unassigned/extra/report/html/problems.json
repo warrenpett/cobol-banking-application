@@ -1,0 +1,717 @@
+{
+  "data" : [ {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "",
+    "lineNumber" : 114,
+    "errorID" : "BAERR-2010-0002",
+    "severity" : "CRITICAL",
+    "subtype" : "",
+    "type" : "Include error",
+    "summary" : "Copy Book WORK-FILE not found",
+    "message" : [ "Copy Book WORK-FILE not found" ],
+    "badLines" : [ {
+      "lineNumber" : "112",
+      "lineContent" : "               10  ACCT-TYPE                 PIC X(02).                 ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "113",
+      "lineContent" : "                   88  ACCT-CHECKING          VALUE 'CH'.               ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "114",
+      "lineContent" : "                   88  ACCT-SAVINGS           VALUE 'SV'.               ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "115",
+      "lineContent" : "                   88  ACCT-LOAN              VALUE 'LN'.               ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "116",
+      "lineContent" : "                   88  ACCT-CREDIT            VALUE 'CR'.               ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/main/TRANPROC.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "move",
+    "lineNumber" : 643,
+    "errorID" : "BAERR-4010-3357649",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;CURRENT-TIME&quot;:ID)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;CURRENT-TIME&quot;:ID)" ],
+    "badLines" : [ {
+      "lineNumber" : "641",
+      "lineContent" : "       GET-CURRENT-DATE-TIME.                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "642",
+      "lineContent" : "           MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-DATE                ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "643",
+      "lineContent" : "           MOVE FUNCTION CURRENT-TIME TO WS-CURRENT-TIME.               ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "644",
+      "lineContent" : "                                                                        ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "645",
+      "lineContent" : "       OPEN-FILES.                                                      ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "missing OPEN_BRA at 'CURRENT-TIME'" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/main/TRANPROC.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "move",
+    "lineNumber" : 643,
+    "errorID" : "BAERR-4010-3357649",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;TO&quot;:TO)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;TO&quot;:TO)" ],
+    "badLines" : [ {
+      "lineNumber" : "641",
+      "lineContent" : "       GET-CURRENT-DATE-TIME.                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "642",
+      "lineContent" : "           MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-DATE                ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "643",
+      "lineContent" : "           MOVE FUNCTION CURRENT-TIME TO WS-CURRENT-TIME.               ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "644",
+      "lineContent" : "                                                                        ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "645",
+      "lineContent" : "       OPEN-FILES.                                                      ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "missing CLOSE_BRA at 'TO'" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "move",
+    "lineNumber" : 579,
+    "errorID" : "BAERR-4010-3357649",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;CURRENT-TIME&quot;:ID)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;CURRENT-TIME&quot;:ID)" ],
+    "badLines" : [ {
+      "lineNumber" : "577",
+      "lineContent" : "       GET-CURRENT-DATE-TIME.                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "578",
+      "lineContent" : "           MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-DATE                ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "579",
+      "lineContent" : "           MOVE FUNCTION CURRENT-TIME TO WS-CURRENT-TIME.               ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "580",
+      "lineContent" : "                                                                        ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "581",
+      "lineContent" : "       OPEN-FILES.                                                      ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "missing OPEN_BRA at 'CURRENT-TIME'" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "move",
+    "lineNumber" : 579,
+    "errorID" : "BAERR-4010-3357649",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;TO&quot;:TO)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;TO&quot;:TO)" ],
+    "badLines" : [ {
+      "lineNumber" : "577",
+      "lineContent" : "       GET-CURRENT-DATE-TIME.                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "578",
+      "lineContent" : "           MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-DATE                ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "579",
+      "lineContent" : "           MOVE FUNCTION CURRENT-TIME TO WS-CURRENT-TIME.               ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "580",
+      "lineContent" : "                                                                        ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "581",
+      "lineContent" : "       OPEN-FILES.                                                      ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "missing CLOSE_BRA at 'TO'" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "perform_inline",
+    "lineNumber" : 737,
+    "errorID" : "BAERR-4010-855890231",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;NOT&quot;:NOT)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;NOT&quot;:NOT)" ],
+    "badLines" : [ {
+      "lineNumber" : "735",
+      "lineContent" : "                   AT END                                               ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "736",
+      "lineContent" : "                       EXIT PERFORM                                     ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "737",
+      "lineContent" : "                   NOT AT END                                           ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "738",
+      "lineContent" : "                       IF TRANS-FROM-ACCOUNT = ACCT-NUMBER OF TEMP-ACCOU",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "739",
+      "lineContent" : "                          TRANS-TO-ACCOUNT = ACCT-NUMBER OF TEMP-ACCOUNT",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'NOT' expecting {ADD, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, END_PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "endProgram",
+    "lineNumber" : 738,
+    "errorID" : "BAERR-4010-81882839",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;IF&quot;:IF)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;IF&quot;:IF)" ],
+    "badLines" : [ {
+      "lineNumber" : "736",
+      "lineContent" : "                       EXIT PERFORM                                     ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "737",
+      "lineContent" : "                   NOT AT END                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "738",
+      "lineContent" : "                       IF TRANS-FROM-ACCOUNT = ACCT-NUMBER OF TEMP-ACCOU",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "739",
+      "lineContent" : "                          TRANS-TO-ACCOUNT = ACCT-NUMBER OF TEMP-ACCOUNT",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "740",
+      "lineContent" : "                           ADD 1 TO WR-TRANSACTION-COUNT                ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "missing PROGRAM at 'IF'" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "ifblock",
+    "lineNumber" : 739,
+    "errorID" : "BAERR-4010-1712611728",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;=&quot;:EQUAL)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;=&quot;:EQUAL)" ],
+    "badLines" : [ {
+      "lineNumber" : "737",
+      "lineContent" : "                   NOT AT END                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "738",
+      "lineContent" : "                       IF TRANS-FROM-ACCOUNT = ACCT-NUMBER OF TEMP-ACCOU",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "739",
+      "lineContent" : "                          TRANS-TO-ACCOUNT = ACCT-NUMBER OF TEMP-ACCOUNT",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "740",
+      "lineContent" : "                           ADD 1 TO WR-TRANSACTION-COUNT                ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "741",
+      "lineContent" : "                           PERFORM ACCUMULATE-TRANSACTION-AMOUNTS       ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input '=' expecting {ADD, DOT, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, ELSE, ENDIF, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, END_PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "ifblock",
+    "lineNumber" : 739,
+    "errorID" : "BAERR-4010-1712611728",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;OF&quot;:OF)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;OF&quot;:OF)" ],
+    "badLines" : [ {
+      "lineNumber" : "737",
+      "lineContent" : "                   NOT AT END                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "738",
+      "lineContent" : "                       IF TRANS-FROM-ACCOUNT = ACCT-NUMBER OF TEMP-ACCOU",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "739",
+      "lineContent" : "                          TRANS-TO-ACCOUNT = ACCT-NUMBER OF TEMP-ACCOUNT",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "740",
+      "lineContent" : "                           ADD 1 TO WR-TRANSACTION-COUNT                ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "741",
+      "lineContent" : "                           PERFORM ACCUMULATE-TRANSACTION-AMOUNTS       ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'OF' expecting {ADD, DOT, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, ELSE, ENDIF, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, END_PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "perform_inline",
+    "lineNumber" : 743,
+    "errorID" : "BAERR-4010-855890231",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;END-READ&quot;:END_READ)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;END-READ&quot;:END_READ)" ],
+    "badLines" : [ {
+      "lineNumber" : "741",
+      "lineContent" : "                           PERFORM ACCUMULATE-TRANSACTION-AMOUNTS       ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "742",
+      "lineContent" : "                       END-IF                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "743",
+      "lineContent" : "               END-READ                                                 ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "744",
+      "lineContent" : "           END-PERFORM.                                                 ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "745",
+      "lineContent" : "                                                                        ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'END-READ' expecting {ADD, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, END_PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "move",
+    "lineNumber" : 760,
+    "errorID" : "BAERR-4010-3357649",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;CONCATENATE&quot;:ID)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;CONCATENATE&quot;:ID)" ],
+    "badLines" : [ {
+      "lineNumber" : "758",
+      "lineContent" : "       WRITE-WORK-RECORD.                                               ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "759",
+      "lineContent" : "           MOVE ACCT-CUSTOMER-ID OF TEMP-ACCOUNT-RECORD TO WR-CUSTOMER-I",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "760",
+      "lineContent" : "           MOVE FUNCTION CONCATENATE(                                   ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "761",
+      "lineContent" : "               CUST-LAST-NAME OF TEMP-CUSTOMER-RECORD, ', ',            ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "762",
+      "lineContent" : "               CUST-FIRST-NAME OF TEMP-CUSTOMER-RECORD) TO WR-CUSTOMER-N",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'CONCATENATE' expecting OPEN_BRA" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/reports/REPORTGEN.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "move",
+    "lineNumber" : 869,
+    "errorID" : "BAERR-4010-3357649",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;CONCATENATE&quot;:ID)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;CONCATENATE&quot;:ID)" ],
+    "badLines" : [ {
+      "lineNumber" : "867",
+      "lineContent" : "       WRITE-CUSTOMER-WORK-RECORD.                                      ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "868",
+      "lineContent" : "           MOVE CUST-ID OF TEMP-CUSTOMER-RECORD TO WR-CUSTOMER-ID       ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "869",
+      "lineContent" : "           MOVE FUNCTION CONCATENATE(                                   ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "870",
+      "lineContent" : "               CUST-LAST-NAME OF TEMP-CUSTOMER-RECORD, ', ',            ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "871",
+      "lineContent" : "               CUST-FIRST-NAME OF TEMP-CUSTOMER-RECORD) TO WR-CUSTOMER-N",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'CONCATENATE' expecting OPEN_BRA" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "move",
+    "lineNumber" : 155,
+    "errorID" : "BAERR-4010-3357649",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;CURRENT-TIME&quot;:ID)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;CURRENT-TIME&quot;:ID)" ],
+    "badLines" : [ {
+      "lineNumber" : "153",
+      "lineContent" : "       GET-CURRENT-DATE-TIME.                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "154",
+      "lineContent" : "           MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-DATE                ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "155",
+      "lineContent" : "           MOVE FUNCTION CURRENT-TIME TO WS-CURRENT-TIME.               ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "156",
+      "lineContent" : "                                                                        ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "157",
+      "lineContent" : "       OPEN-FILES.                                                      ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "missing OPEN_BRA at 'CURRENT-TIME'" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "move",
+    "lineNumber" : 155,
+    "errorID" : "BAERR-4010-3357649",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;TO&quot;:TO)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;TO&quot;:TO)" ],
+    "badLines" : [ {
+      "lineNumber" : "153",
+      "lineContent" : "       GET-CURRENT-DATE-TIME.                                           ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "154",
+      "lineContent" : "           MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-DATE                ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "155",
+      "lineContent" : "           MOVE FUNCTION CURRENT-TIME TO WS-CURRENT-TIME.               ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "156",
+      "lineContent" : "                                                                        ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "157",
+      "lineContent" : "       OPEN-FILES.                                                      ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "missing CLOSE_BRA at 'TO'" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "ifblock",
+    "lineNumber" : 600,
+    "errorID" : "BAERR-4010-1712611728",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (InputMismatchException ,offending symbol is &quot;NOT&quot;:NOT)",
+    "message" : [ "COBOL parsing error: (InputMismatchException ,offending symbol is &quot;NOT&quot;:NOT)" ],
+    "badLines" : [ {
+      "lineNumber" : "598",
+      "lineContent" : "                   EVALUATE VP-VALIDATION-TYPE                          ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "599",
+      "lineContent" : "                       WHEN VP-ALPHABETIC                               ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "600",
+      "lineContent" : "                           IF VP-FIELD-VALUE(VR-FIELD-LENGTH:1) NOT IN A",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "601",
+      "lineContent" : "                               MOVE 'N' TO VR-IS-VALID                  ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "602",
+      "lineContent" : "                           END-IF                                       ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "mismatched input 'NOT' expecting {ADD, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, THEN, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "perform_inline",
+    "lineNumber" : 603,
+    "errorID" : "BAERR-4010-855890231",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;WHEN&quot;:WHEN)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;WHEN&quot;:WHEN)" ],
+    "badLines" : [ {
+      "lineNumber" : "601",
+      "lineContent" : "                               MOVE 'N' TO VR-IS-VALID                  ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "602",
+      "lineContent" : "                           END-IF                                       ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "603",
+      "lineContent" : "                       WHEN VP-NUMERIC                                  ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "604",
+      "lineContent" : "                           IF VP-FIELD-VALUE(VR-FIELD-LENGTH:1) NOT IN N",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "605",
+      "lineContent" : "                               MOVE 'N' TO VR-IS-VALID                  ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'WHEN' expecting {ADD, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, END_PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "ifblock",
+    "lineNumber" : 604,
+    "errorID" : "BAERR-4010-1712611728",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (InputMismatchException ,offending symbol is &quot;NOT&quot;:NOT)",
+    "message" : [ "COBOL parsing error: (InputMismatchException ,offending symbol is &quot;NOT&quot;:NOT)" ],
+    "badLines" : [ {
+      "lineNumber" : "602",
+      "lineContent" : "                           END-IF                                       ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "603",
+      "lineContent" : "                       WHEN VP-NUMERIC                                  ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "604",
+      "lineContent" : "                           IF VP-FIELD-VALUE(VR-FIELD-LENGTH:1) NOT IN N",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "605",
+      "lineContent" : "                               MOVE 'N' TO VR-IS-VALID                  ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "606",
+      "lineContent" : "                           END-IF                                       ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "mismatched input 'NOT' expecting {ADD, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, THEN, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "perform_inline",
+    "lineNumber" : 606,
+    "errorID" : "BAERR-4010-855890231",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;END-IF&quot;:ENDIF)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;END-IF&quot;:ENDIF)" ],
+    "badLines" : [ {
+      "lineNumber" : "604",
+      "lineContent" : "                           IF VP-FIELD-VALUE(VR-FIELD-LENGTH:1) NOT IN N",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "605",
+      "lineContent" : "                               MOVE 'N' TO VR-IS-VALID                  ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "606",
+      "lineContent" : "                           END-IF                                       ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "607",
+      "lineContent" : "                       WHEN OTHER                                       ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "608",
+      "lineContent" : "                           CONTINUE                                     ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'END-IF' expecting {ADD, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, END_PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "perform_inline",
+    "lineNumber" : 609,
+    "errorID" : "BAERR-4010-855890231",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;END-EVALUATE&quot;:END_EVALUATE)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;END-EVALUATE&quot;:END_EVALUATE)" ],
+    "badLines" : [ {
+      "lineNumber" : "607",
+      "lineContent" : "                       WHEN OTHER                                       ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "608",
+      "lineContent" : "                           CONTINUE                                     ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "609",
+      "lineContent" : "                   END-EVALUATE                                         ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "610",
+      "lineContent" : "               END-IF                                                   ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "611",
+      "lineContent" : "           END-PERFORM.                                                 ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'END-EVALUATE' expecting {ADD, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, END_PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "ifblock",
+    "lineNumber" : 629,
+    "errorID" : "BAERR-4010-1712611728",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (InputMismatchException ,offending symbol is &quot;NOT&quot;:NOT)",
+    "message" : [ "COBOL parsing error: (InputMismatchException ,offending symbol is &quot;NOT&quot;:NOT)" ],
+    "badLines" : [ {
+      "lineNumber" : "627",
+      "lineContent" : "           MOVE 'Y' TO VR-IS-VALID                                      ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "628",
+      "lineContent" : "           IF VP-FIELD-VALUE NOT = SPACES                               ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "629",
+      "lineContent" : "               IF VP-FIELD-VALUE NOT CONTAINS '@' OR                    ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "630",
+      "lineContent" : "                  VP-FIELD-VALUE NOT CONTAINS '.'                       ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "631",
+      "lineContent" : "                   MOVE 'N' TO VR-IS-VALID                              ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "mismatched input 'NOT' expecting {ADD, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, THEN, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  }, {
+    "index" : null,
+    "fileName" : "outputs/cobol/dsl/cobol/src/utils/DATAVAL.cbl",
+    "language" : "COBOL",
+    "parsingRule" : "ifblock",
+    "lineNumber" : 630,
+    "errorID" : "BAERR-4010-1712611728",
+    "severity" : "FATAL",
+    "subtype" : "",
+    "type" : "Parsing error",
+    "summary" : "COBOL parsing error: (offending symbol is &quot;NOT&quot;:NOT)",
+    "message" : [ "COBOL parsing error: (offending symbol is &quot;NOT&quot;:NOT)" ],
+    "badLines" : [ {
+      "lineNumber" : "628",
+      "lineContent" : "           IF VP-FIELD-VALUE NOT = SPACES                               ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "629",
+      "lineContent" : "               IF VP-FIELD-VALUE NOT CONTAINS '@' OR                    ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "630",
+      "lineContent" : "                  VP-FIELD-VALUE NOT CONTAINS '.'                       ",
+      "mainBadLine" : true
+    }, {
+      "lineNumber" : "631",
+      "lineContent" : "                   MOVE 'N' TO VR-IS-VALID                              ",
+      "mainBadLine" : false
+    }, {
+      "lineNumber" : "632",
+      "lineContent" : "                   MOVE ERR-MSG-09 TO VR-ERROR-MESSAGE                  ",
+      "mainBadLine" : false
+    } ],
+    "errorCause" : [ "extraneous input 'NOT' expecting {ADD, DOT, EXEC_SQL_TOKEN, EXECICS, EXECPSM, EXECDLI, ACCEPT, CALL, CANCEL, CLOSE, COMPUTE, CONTINUE, DELETE, DISPLAY, DIVIDE, EVALUATE, EXHIBIT, EXIT, GOBACK, GO, IF, ELSE, ENDIF, INITIALIZE, INSPECT, MULTIPLY, MERGE, MOVE, OPEN, PERFORM, END_PERFORM, READ, RELEASE, RETURN, REWRITE, SEARCH, SET, ALLOCATE, SORT, START, STOP, STRING, SUBTRACT, UNSTRING, WRITE, JSON_GENERATE, XML_GENERATE, XML_PARSE, JSON_PARSE, TRANSFORM, COMMIT, ROLLBACK, GET, FIND, DISCONNECT, CONNECT, FINISH, READY, MODIFY, ERASE, STORE, TRANSACTION, ALTER, END, ENTRY, EXAMINE, NEXT, SERVICE, UNLOCK, GENERATE, TERMINATE, INITIATE, ID}" ]
+  } ]
+}

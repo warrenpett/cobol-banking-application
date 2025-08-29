@@ -1,0 +1,241 @@
+// Number of states: 12
+// Number of state machines: 1
+Module Acctmgr (entry: acctmgr)
+Source: ""
+ProgramId: "ACCTMGR"
+
+StateMachine procedureDivision
+  comment("PROGRAM-ID.ACCTMGR.", true)
+  comment(" AUTHOR. COBOL Banking System.", true)
+  comment(" DATE-WRITTEN. 2024.", true)
+  comment("", true)
+  ActiveContinuationMode: multiple
+  Initial: MAIN_LOGIC
+  Final: FINAL
+  States: MAIN_LOGIC, CREATE_ACCOUNT, UPDATE_ACCOUNT, DELETE_ACCOUNT, QUERY_ACCOUNT, FINAL, MAIN_MENU_POSTLOOP, MAIN_MENU_LOOP, MAIN_MENU_CASEBRANCH, MAIN_MENU_CASEBRANCH_1, MAIN_MENU_CASEBRANCH_2, MAIN_MENU_CASEBRANCH_3, MAIN_LOGIC_POST_MAINMENU
+
+Process acctmgr()
+  runStateMachine procedureDivision
+
+StateProcess mainLogic on entering MAIN_LOGIC
+  comment(" ACCOUNT MANAGEMENT PROGRAM", true)
+  comment(" This program handles customer account creation, updates, and del", true)
+  comment(" It demonstrates various COBOL constructs and business logic patt", true)
+  callProcess initialization()
+  addContinuationEvent MAIN_LOGIC_POST_MAINMENU for "END_OF_MAIN_MENU_POSTLOOP"
+  sendEvent MAIN_MENU_LOOP
+
+StateProcess mainLogicPostMainmenu on entering MAIN_LOGIC_POST_MAINMENU
+  callProcess cleanup()
+  ExecutionController::stopRunUnit()
+
+Process initialization()
+  SequentialFile::open("INPUT", "CUSTOMER-FILE")
+  SequentialFile::open("INPUT", "ACCOUNT-FILE")
+  if ((CUSTOMER-STATUS != "00")) {
+    LoggerUtils::info("ERROR OPENING CUSTOMER FILE: ", CUSTOMER-STATUS)
+    WS-RETURN-CODE = 16
+    ExecutionController::stopRunUnit()
+  }
+  if ((ACCOUNT-STATUS != "00")) {
+    LoggerUtils::info("ERROR OPENING ACCOUNT FILE: ", ACCOUNT-STATUS)
+    WS-RETURN-CODE = 16
+    ExecutionController::stopRunUnit()
+  }
+  WS-CURRENT-DATE = DateHelper::getFormattedDate("yyyyMMddHHmmssSSZZZ")
+
+StateProcess mainMenuLoop on entering MAIN_MENU_LOOP
+  while (true) {
+    if ((IN-ACTION == "X")) {
+      sendEvent MAIN_MENU_POSTLOOP
+    }
+    LoggerUtils::info("SELECT ACTION:")
+    LoggerUtils::info("C=CREATE, U=UPDATE, D=DELETE, Q=QUERY, X=EXIT")
+    InputDeviceHelper::writeInto(IN-ACTION)
+    multif ((IN-ACTION == "C")) {
+      sendEvent MAIN_MENU_CASEBRANCH
+    } else if ((IN-ACTION == "U")) {
+      sendEvent MAIN_MENU_CASEBRANCH_1
+    } else if ((IN-ACTION == "D")) {
+      sendEvent MAIN_MENU_CASEBRANCH_2
+    } else if ((IN-ACTION == "Q")) {
+      sendEvent MAIN_MENU_CASEBRANCH_3
+    } else if ((IN-ACTION == "X")) {
+      comment("Do nothing", false)
+    } else {
+      LoggerUtils::info("INVALID ACTION, PLEASE TRY AGAIN")
+    }
+  }
+
+StateProcess mainMenuCasebranch on entering MAIN_MENU_CASEBRANCH
+  exitParagraphThroughPerform = true
+  addContinuationEvent MAIN_MENU_LOOP for "END_OF_CREATE_ACCOUNT"
+  sendEvent CREATE_ACCOUNT
+
+StateProcess mainMenuCasebranch1 on entering MAIN_MENU_CASEBRANCH_1
+  exitParagraphThroughPerform = true
+  addContinuationEvent MAIN_MENU_LOOP for "END_OF_UPDATE_ACCOUNT"
+  sendEvent UPDATE_ACCOUNT
+
+StateProcess mainMenuCasebranch2 on entering MAIN_MENU_CASEBRANCH_2
+  exitParagraphThroughPerform = true
+  addContinuationEvent MAIN_MENU_LOOP for "END_OF_DELETE_ACCOUNT"
+  sendEvent DELETE_ACCOUNT
+
+StateProcess mainMenuCasebranch3 on entering MAIN_MENU_CASEBRANCH_3
+  exitParagraphThroughPerform = true
+  addContinuationEvent MAIN_MENU_LOOP for "END_OF_QUERY_ACCOUNT"
+  sendEvent QUERY_ACCOUNT
+
+StateProcess mainMenuPostloop on entering MAIN_MENU_POSTLOOP
+  sendContinuationEventIfActive "END_OF_MAIN_MENU_POSTLOOP"
+
+StateProcess createAccount on entering CREATE_ACCOUNT
+  LoggerUtils::info("ENTER CUSTOMER ID: ")
+  InputDeviceHelper::writeInto(IN-CUSTOMER-ID)
+  callProcess validateCustomer()
+  if ((WS-CUSTOMER-FOUND == "N")) {
+    LoggerUtils::info("CUSTOMER NOT FOUND")
+    if (exitParagraphThroughPerform) {
+      exitParagraphThroughPerform = false
+      return
+    } else {
+      sendEvent UPDATE_ACCOUNT
+    }
+  }
+  LoggerUtils::info("ENTER ACCOUNT NUMBER: ")
+  InputDeviceHelper::writeInto(IN-ACCOUNT-NUMBER)
+  LoggerUtils::info("ENTER ACCOUNT NAME: ")
+  InputDeviceHelper::writeInto(IN-ACCOUNT-NAME)
+  LoggerUtils::info("ENTER ACCOUNT TYPE (CH=CHECKING, SV=SAVINGS): ")
+  InputDeviceHelper::writeInto(IN-ACCOUNT-TYPE)
+  LoggerUtils::info("ENTER INITIAL BALANCE: ")
+  InputDeviceHelper::writeInto(IN-ACCOUNT-BALANCE)
+  LoggerUtils::info("ACCOUNT CREATED SUCCESSFULLY")
+  WS-TOTAL-ACCOUNTS = (WS-TOTAL-ACCOUNTS + 1)
+  sendContinuationEventIfActive "END_OF_CREATE_ACCOUNT"
+
+StateProcess updateAccount on entering UPDATE_ACCOUNT
+  LoggerUtils::info("ENTER ACCOUNT NUMBER TO UPDATE: ")
+  InputDeviceHelper::writeInto(IN-ACCOUNT-NUMBER)
+  callProcess validateAccount()
+  if ((WS-ACCOUNT-FOUND == "N")) {
+    LoggerUtils::info("ACCOUNT NOT FOUND")
+    if (exitParagraphThroughPerform) {
+      exitParagraphThroughPerform = false
+      return
+    } else {
+      sendEvent DELETE_ACCOUNT
+    }
+  }
+  LoggerUtils::info("ENTER NEW ACCOUNT NAME: ")
+  InputDeviceHelper::writeInto(IN-ACCOUNT-NAME)
+  callProcess actualUpdate()
+  if ((WS-RETURN-CODE == 0)) {
+    LoggerUtils::info("ACCOUNT UPDATED SUCCESSFULLY")
+  } else {
+    LoggerUtils::info("ERROR UPDATING ACCOUNT")
+  }
+  sendContinuationEventIfActive "END_OF_UPDATE_ACCOUNT"
+  sendEvent DELETE_ACCOUNT
+
+StateProcess deleteAccount on entering DELETE_ACCOUNT
+  LoggerUtils::info("ENTER ACCOUNT NUMBER TO DELETE: ")
+  InputDeviceHelper::writeInto(IN-ACCOUNT-NUMBER)
+  callProcess validateAccount()
+  if ((WS-ACCOUNT-FOUND == "N")) {
+    LoggerUtils::info("ACCOUNT NOT FOUND")
+    if (exitParagraphThroughPerform) {
+      exitParagraphThroughPerform = false
+      return
+    } else {
+      sendEvent QUERY_ACCOUNT
+    }
+  }
+  LoggerUtils::info("ARE YOU SURE? (Y/N): ")
+  InputDeviceHelper::writeInto(IN-ACTION)
+  if (((IN-ACTION == "Y") || (IN-ACTION == "y"))) {
+    LoggerUtils::info("ACCOUNT DELETED SUCCESSFULLY")
+    WS-TOTAL-ACCOUNTS = (WS-TOTAL-ACCOUNTS - 1)
+  } else {
+    LoggerUtils::info("ACCOUNT DELETION CANCELLED")
+  }
+  sendContinuationEventIfActive "END_OF_DELETE_ACCOUNT"
+  sendEvent QUERY_ACCOUNT
+
+StateProcess queryAccount on entering QUERY_ACCOUNT
+  LoggerUtils::info("ENTER ACCOUNT NUMBER TO QUERY: ")
+  InputDeviceHelper::writeInto(IN-ACCOUNT-NUMBER)
+  callProcess validateAccount()
+  if ((WS-ACCOUNT-FOUND == "N")) {
+    LoggerUtils::info("ACCOUNT NOT FOUND")
+    if (exitParagraphThroughPerform) {
+      exitParagraphThroughPerform = false
+      return
+    } else {
+      callProcess validateCustomer()
+      callProcess validateAccount()
+      callProcess actualUpdate()
+    }
+  }
+  LoggerUtils::info("ACCOUNT INFORMATION:")
+  LoggerUtils::info("  ACCOUNT NUMBER: ", IN-ACCOUNT-NUMBER)
+  LoggerUtils::info("  CUSTOMER ID: ", IN-CUSTOMER-ID)
+  LoggerUtils::info("  ACCOUNT NAME: ", IN-ACCOUNT-NAME)
+  LoggerUtils::info("  ACCOUNT TYPE: ", IN-ACCOUNT-TYPE)
+  LoggerUtils::info("  BALANCE: ", IN-ACCOUNT-BALANCE)
+  sendContinuationEventIfActive "END_OF_QUERY_ACCOUNT"
+  callProcess validateCustomer()
+  callProcess validateAccount()
+  callProcess actualUpdate()
+
+Process validateCustomer()
+  WS-CUSTOMER-FOUND = "N"
+  CUSTOMER-RECORD = #LOW_VALUE
+  SequentialFile::close("CUSTOMER-FILE")
+  SequentialFile::open("INPUT", "CUSTOMER-FILE")
+  while ((CUSTOMER-STATUS == "00")) {
+    SequentialFile::read("CUSTOMER-FILE")
+    if (SequentialFile::atEnd("CUSTOMER-FILE")) {
+      breakLoop
+    }
+    if ((CUST-ID == IN-CUSTOMER-ID)) {
+      WS-CUSTOMER-FOUND = "Y"
+      breakLoop
+    }
+  }
+
+Process validateAccount()
+  WS-ACCOUNT-FOUND = "N"
+  ACCOUNT-RECORD = #LOW_VALUE
+  SequentialFile::close("ACCOUNT-FILE")
+  SequentialFile::open("INPUT", "ACCOUNT-FILE")
+  while ((ACCOUNT-STATUS == "00")) {
+    SequentialFile::read("ACCOUNT-FILE")
+    if (SequentialFile::atEnd("ACCOUNT-FILE")) {
+      breakLoop
+    }
+    if ((ACCT-NUMBER == IN-ACCOUNT-NUMBER)) {
+      WS-ACCOUNT-FOUND = "Y"
+      DataUtils::setValue(ACCT-CUSTOMER-ID, IN-CUSTOMER-ID)
+      DataUtils::setValue(ACCT-NAME, IN-ACCOUNT-NAME)
+      DataUtils::setValue(ACCT-TYPE, IN-ACCOUNT-TYPE)
+      IN-ACCOUNT-BALANCE = ACCT-BALANCE
+      breakLoop
+    }
+  }
+
+Process actualUpdate()
+  LoggerUtils::info("UPDATING ACCOUNT FILE...")
+  @StringConcatenationBuilder.newInstance(WS-COMMAND).addDelimitedBySize("python3 update_account.py ").addDelimitedBySize(IN-ACCOUNT-NUMBER).addDelimitedBySize(" \"").addDelimitedBySize(IN-ACCOUNT-NAME).addDelimitedBySize("\"").end()
+  @CallBuilder.newInstance().byReference(WS-COMMAND).call("SYSTEM")
+  WS-RETURN-CODE = 0
+  callProcess cleanup()
+  ExecutionController::stopProgram()
+
+Process cleanup()
+  SequentialFile::close("CUSTOMER-FILE")
+  SequentialFile::close("ACCOUNT-FILE")
+  LoggerUtils::info("PROGRAM COMPLETED")
+  LoggerUtils::info("TOTAL ACCOUNTS: ", WS-TOTAL-ACCOUNTS)
+  LoggerUtils::info("RETURN CODE: ", WS-RETURN-CODE)

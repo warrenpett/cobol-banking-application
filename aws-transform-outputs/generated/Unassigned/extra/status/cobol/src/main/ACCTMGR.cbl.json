@@ -1,0 +1,21 @@
+{
+  "name": "ACCTMGR.cbl",
+  "relPath": "cobol/src/main/ACCTMGR.cbl",
+  "nbLines": 273,
+  "language": "COBOL",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "startDate": "2025-08-26 19:52:12.812",
+    "endDate": "2025-08-26 19:52:14.519",
+    "status": "SUCCESS",
+    "outputs": [
+      "cobol/dsl/cobol/src/main/ACCTMGR.cbl.ds",
+      "cobol/dsl/cobol/src/main/ACCTMGR.cbl.prepro",
+      "cobol/dsl/cobol/src/main/ACCTMGR.cbl.stm"
+    ],
+    "tags": [
+      "HAS_STATEMACHINES"
+    ]
+  }
+}

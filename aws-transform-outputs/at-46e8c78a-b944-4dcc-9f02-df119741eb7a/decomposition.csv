@@ -1,0 +1,52 @@
+Domain, Name, Path, Cyclomatic Complexity, File type, Seed
+Unassigned,ACCOUNT-FILE,Global:FILE_DEFINITION:ACCOUNT-FILE,0,FILE_DEFINITION,False
+Unassigned,ACCOUNT.DAT,cobol/data/ACCOUNT.DAT,0,DAT,False
+Unassigned,ACCOUNT.cpy,cobol/copybooks/ACCOUNT.cpy,3,CPY,False
+Unassigned,ACCTMGR.cbl,cobol/src/main/ACCTMGR.cbl,37,CBL,False
+Unassigned,ACCTMGR.jcl,cobol/jcl/ACCTMGR.jcl,0,JCL,False
+Unassigned,CUSTOMER-FILE,Global:FILE_DEFINITION:CUSTOMER-FILE,0,FILE_DEFINITION,False
+Unassigned,CUSTOMER.DAT,cobol/CUSTOMER.DAT,0,DAT,False
+Unassigned,CUSTOMER.DAT,cobol/data/CUSTOMER.DAT,0,DAT,False
+Unassigned,CUSTOMER.cpy,cobol/copybooks/CUSTOMER.cpy,0,CPY,False
+Unassigned,DATAVAL.cbl,cobol/src/utils/DATAVAL.cbl,148,CBL,False
+Unassigned,ERROR-LOG,Global:FILE_DEFINITION:ERROR-LOG,0,FILE_DEFINITION,False
+Unassigned,INTCALC.cbl,cobol/src/main/INTCALC.cbl,23,CBL,False
+Unassigned,RATE-TABLE,Global:FILE_DEFINITION:RATE-TABLE,0,FILE_DEFINITION,False
+Unassigned,RATE-TABLE.cpy,cobol/copybooks/RATE-TABLE.cpy,1,CPY,False
+Unassigned,REPORT-FILE,Global:FILE_DEFINITION:REPORT-FILE,0,FILE_DEFINITION,False
+Unassigned,REPORTGEN.cbl,cobol/src/reports/REPORTGEN.cbl,94,CBL,False
+Unassigned,TRANPROC.cbl,cobol/src/main/TRANPROC.cbl,92,CBL,False
+Unassigned,TRANPROC.jcl,cobol/jcl/TRANPROC.jcl,0,JCL,False
+Unassigned,TRANSACTION-FILE,Global:FILE_DEFINITION:TRANSACTION-FILE,0,FILE_DEFINITION,False
+Unassigned,TRANSACTION.cpy,cobol/copybooks/TRANSACTION.cpy,2,CPY,False
+Unassigned,VALIDATION-LOG,Global:FILE_DEFINITION:VALIDATION-LOG,0,FILE_DEFINITION,False
+Unassigned,WORK-FILE,Global:FILE_DEFINITION:WORK-FILE,0,FILE_DEFINITION,False
+Unassigned,BANKRPT.RPT,N/A,0,Missing Source File,False
+Unassigned,ERROR.LOG,N/A,0,Missing Source File,False
+Unassigned,RATES.DAT,N/A,0,Missing Source File,False
+Unassigned,SYSTEM,N/A,0,System,False
+Unassigned,TRANSACTION.DAT,N/A,0,Missing Source File,False
+Unassigned,USER.ACCOUNT.DATA,N/A,0,Missing Dataset,False
+Unassigned,USER.ACCTRPT.RPT,N/A,0,Missing Dataset,False
+Unassigned,USER.CUSTOMER.DATA,N/A,0,Missing Dataset,False
+Unassigned,USER.ERROR.LOG,N/A,0,Missing Dataset,False
+Unassigned,USER.LOADLIB,N/A,0,Missing Dataset,False
+Unassigned,USER.RATES.DATA,N/A,0,Missing Dataset,False
+Unassigned,USER.TRANSACTION.DATA,N/A,0,Missing Dataset,False
+Unassigned,VALIDATION.LOG,N/A,0,Missing Source File,False
+Unassigned,WORK-FILE,N/A,0,Missing COBOL Copybook,False
+Unassigned,WORK.TMP,N/A,0,Missing Source File,False
+Disconnected,ACCTMGR,cobol/src/main/ACCTMGR,0,BINARY,False
+Disconnected,INTCALC,cobol/src/main/INTCALC,0,BINARY,False
+Disconnected,INTEREST-LOG.cpy,cobol/copybooks/INTEREST-LOG.cpy,2,CPY,False
+Disconnected,README.md,cobol/README.md,0,MD,False
+Disconnected,TEST,cobol/src/main/TEST,0,BINARY,False
+Disconnected,context.md,cobol/context.md,0,MD,False
+Disconnected,create_data.py,cobol/create_data.py,0,PY,False
+Disconnected,migration_analysis.md,cobol/docs/migration_analysis.md,0,MD,False
+Disconnected,sample_accounts.txt,cobol/data/sample_accounts.txt,0,TXT,False
+Disconnected,sample_customers.txt,cobol/data/sample_customers.txt,0,TXT,False
+Disconnected,sample_transactions.txt,cobol/data/sample_transactions.txt,0,TXT,False
+Disconnected,test_plan.md,cobol/tests/test_plan.md,0,MD,False
+Disconnected,test_program.sh,cobol/test_program.sh,0,SH,False
+Disconnected,update_account.py,cobol/update_account.py,0,PY,False

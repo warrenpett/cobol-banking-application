@@ -1,0 +1,15 @@
+{
+  "name": "._TRANSACTION.cpy",
+  "relPath": "__MACOSX/cobol/copybooks/._TRANSACTION.cpy",
+  "nbLines": 1,
+  "language": "FRAGMENT",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "status": "IGNORED",
+    "outputs": [],
+    "tags": [
+      "FRAGMENT"
+    ]
+  }
+}

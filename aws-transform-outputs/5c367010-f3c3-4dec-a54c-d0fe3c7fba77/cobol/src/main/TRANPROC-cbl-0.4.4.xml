@@ -1,0 +1,1336 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Documentation>
+
+
+<HighLevelOverviewOfThisProgram>
+
+<ProgramName>
+<![CDATA[
+TRANPROC
+]]>
+</ProgramName>
+
+<MainPurpose>
+<![CDATA[
+TRANPROC is a comprehensive banking transaction processing program that handles all core banking transactions including deposits, withdrawals, transfers, and payments. The program validates transaction requests against business rules, updates account balances, maintains transaction records, and provides comprehensive error handling and audit trails for banking operations.
+]]>
+</MainPurpose>
+
+<BusinessContext>
+<![CDATA[
+This program operates within the core banking system domain, serving as the central transaction processing engine for a financial institution. It is part of the critical banking workflow that ensures accurate and secure processing of customer financial transactions while maintaining regulatory compliance and audit requirements. The program supports multiple banking channels including branch operations, ATM transactions, online banking, mobile banking, phone banking, and mail-in transactions.
+]]>
+</BusinessContext>
+
+<KeyFeatures>
+<![CDATA[
+1. Multi-Transaction Type Support: Handles deposits (DP), withdrawals (WD), transfers (TR), payments (PM), and fees (FE)
+2. Comprehensive Validation Engine: Validates account existence, account status, sufficient funds, transaction limits, and business rules
+3. Dynamic Fee Calculation: Automatically calculates transaction fees, overdraft fees, and taxes based on account type and transaction parameters
+4. Real-time Balance Updates: Updates both current and available balances for affected accounts with proper audit trails
+5. Transaction Limit Enforcement: Enforces daily and monthly transaction limits with real-time calculation of cumulative amounts
+6. Multi-Channel Support: Processes transactions from various channels (branch, ATM, online, mobile, phone, mail)
+7. Error Logging and Recovery: Comprehensive error handling with detailed logging for troubleshooting and audit purposes
+8. Interactive Processing: Provides user-friendly prompts for transaction input and real-time validation feedback
+9. Audit Trail Management: Maintains complete audit information including version control and change tracking
+10. Statistical Reporting: Tracks and reports transaction statistics including success rates, error counts, and financial totals
+]]>
+</KeyFeatures>
+
+<InputOutput>
+<![CDATA[
+Input Tables:
+N/A
+
+Output Tables:
+N/A
+
+Input Files:
+1. CUSTOMER-FILE: Contains customer information used for validation and account relationship verification during transaction processing
+2. RATE-TABLE: Provides current interest rates, fees, and account-specific parameters used for fee calculations and business rule validation
+
+Output Files:
+1. ACCOUNT-FILE: Updated with new account balances, activity dates, and audit information after successful transaction processing
+2. TRANSACTION-FILE: Records all transaction details including amounts, fees, audit trails, and processing information for regulatory compliance and historical tracking
+3. ERROR-LOG: Captures detailed error information, file status codes, and system issues for troubleshooting and audit purposes
+
+Miscellaneous Input:
+1. Interactive User Input: Transaction details including transaction type, account numbers, amounts, descriptions, references, channel information, and operator identification entered through terminal prompts
+2. System Date/Time: Current date and time functions used for transaction timestamps, effective dates, and audit trail information
+
+Miscellaneous Output:
+1. Console Messages: Real-time display of transaction status, validation errors, success confirmations, and processing summaries to the terminal operator
+2. Transaction Statistics: Summary reports showing success counts, error counts, total amounts processed, and total fees collected during the processing session
+]]>
+</InputOutput>
+
+<Integration>
+<![CDATA[
+This program operates as a standalone transaction processing system and does not integrate with external systems. It functions independently within the banking infrastructure, processing transactions through direct file access and user interaction without requiring connectivity to external services or third-party systems.
+]]>
+</Integration>
+
+
+
+</HighLevelOverviewOfThisProgram>
+
+
+
+<OverallProgramLogicAndFlow>
+
+<FlowchartRepresentation>
+<![CDATA[
+digraph G {
+    node [shape=oval, style=filled, fillcolor=lightgray];
+    
+    "PROCEDURE DIVISION" [label="PROCEDURE DIVISION\nProgram entry point"];
+    "MAIN-PROGRAM" [label="MAIN-PROGRAM\nMain program control"];
+    "INITIALIZATION" [label="INITIALIZATION\nInitialize system"];
+    "GET-CURRENT-DATE-TIME" [label="GET-CURRENT-DATE-TIME\nGet current date and time"];
+    "OPEN-FILES" [label="OPEN-FILES\nOpen all required files"];
+    "DISPLAY-HEADER" [label="DISPLAY-HEADER\nDisplay program header"];
+    "PROCESS-TRANSACTIONS" [label="PROCESS-TRANSACTIONS\nProcess transaction loop"];
+    "GET-TRANSACTION-DETAILS" [label="GET-TRANSACTION-DETAILS\nGet transaction input"];
+    "VALIDATE-TRANSACTION" [label="VALIDATE-TRANSACTION\nValidate transaction data"];
+    "VALIDATE-ACCOUNTS" [label="VALIDATE-ACCOUNTS\nValidate account information"];
+    "VALIDATE-FROM-ACCOUNT" [label="VALIDATE-FROM-ACCOUNT\nValidate source account"];
+    "VALIDATE-TO-ACCOUNT" [label="VALIDATE-TO-ACCOUNT\nValidate destination account"];
+    "VALIDATE-AMOUNT" [label="VALIDATE-AMOUNT\nValidate transaction amount"];
+    "VALIDATE-LIMITS" [label="VALIDATE-LIMITS\nValidate transaction limits"];
+    "CALCULATE-DAILY-TOTAL" [label="CALCULATE-DAILY-TOTAL\nCalculate daily transaction total"];
+    "CALCULATE-MONTHLY-TOTAL" [label="CALCULATE-MONTHLY-TOTAL\nCalculate monthly transaction total"];
+    "VALIDATE-BUSINESS-RULES" [label="VALIDATE-BUSINESS-RULES\nValidate business rules"];
+    "VALIDATE-SUFFICIENT-FUNDS" [label="VALIDATE-SUFFICIENT-FUNDS\nCheck sufficient funds"];
+    "PROCESS-TRANSACTION" [label="PROCESS-TRANSACTION\nProcess valid transaction"];
+    "CALCULATE-FEES" [label="CALCULATE-FEES\nCalculate transaction fees"];
+    "CALCULATE-NET-AMOUNT" [label="CALCULATE-NET-AMOUNT\nCalculate net amount"];
+    "UPDATE-BALANCES" [label="UPDATE-BALANCES\nUpdate account balances"];
+    "UPDATE-ACCOUNT-BALANCES" [label="UPDATE-ACCOUNT-BALANCES\nUpdate account balance records"];
+    "UPDATE-FROM-ACCOUNT" [label="UPDATE-FROM-ACCOUNT\nUpdate source account"];
+    "UPDATE-TO-ACCOUNT" [label="UPDATE-TO-ACCOUNT\nUpdate destination account"];
+    "CREATE-TRANSACTION-RECORD" [label="CREATE-TRANSACTION-RECORD\nCreate transaction record"];
+    "UPDATE-STATISTICS" [label="UPDATE-STATISTICS\nUpdate processing statistics"];
+    "DISPLAY-VALIDATION-ERRORS" [label="DISPLAY-VALIDATION-ERRORS\nDisplay validation errors"];
+    "LOG-ERROR" [label="LOG-ERROR\nLog error information"];
+    "CLEANUP" [label="CLEANUP\nCleanup and finalize"];
+    "CLOSE-FILES" [label="CLOSE-FILES\nClose all files"];
+    "DISPLAY-SUMMARY" [label="DISPLAY-SUMMARY\nDisplay processing summary"];
+    "END" [label="END\nProgram termination"];
+
+    "PROCEDURE DIVISION" -> "MAIN-PROGRAM";
+    "MAIN-PROGRAM" -> "INITIALIZATION";
+    "MAIN-PROGRAM" -> "PROCESS-TRANSACTIONS";
+    "MAIN-PROGRAM" -> "CLEANUP";
+    "MAIN-PROGRAM" -> "END";
+    
+    "INITIALIZATION" -> "GET-CURRENT-DATE-TIME";
+    "INITIALIZATION" -> "OPEN-FILES";
+    "INITIALIZATION" -> "DISPLAY-HEADER";
+    
+    "OPEN-FILES" -> "LOG-ERROR" [label="if file status not equal 00"];
+    "OPEN-FILES" -> "END" [label="if file open error"];
+    
+    "PROCESS-TRANSACTIONS" -> "GET-TRANSACTION-DETAILS";
+    "GET-TRANSACTION-DETAILS" -> "VALIDATE-TRANSACTION" [label="if transaction type not equal X"];
+    "GET-TRANSACTION-DETAILS" -> "PROCESS-TRANSACTIONS" [label="if transaction type equal X"];
+    
+    "VALIDATE-TRANSACTION" -> "VALIDATE-ACCOUNTS";
+    "VALIDATE-TRANSACTION" -> "VALIDATE-AMOUNT";
+    "VALIDATE-TRANSACTION" -> "VALIDATE-LIMITS";
+    "VALIDATE-TRANSACTION" -> "VALIDATE-BUSINESS-RULES";
+    
+    "VALIDATE-ACCOUNTS" -> "VALIDATE-FROM-ACCOUNT" [label="if from account not spaces"];
+    "VALIDATE-ACCOUNTS" -> "VALIDATE-TO-ACCOUNT" [label="if to account not spaces"];
+    
+    "VALIDATE-LIMITS" -> "CALCULATE-DAILY-TOTAL";
+    "VALIDATE-LIMITS" -> "CALCULATE-MONTHLY-TOTAL";
+    
+    "VALIDATE-BUSINESS-RULES" -> "VALIDATE-SUFFICIENT-FUNDS" [label="if withdrawal or transfer or payment"];
+    
+    "VALIDATE-TRANSACTION" -> "PROCESS-TRANSACTION" [label="if business rules OK equal Y"];
+    "VALIDATE-TRANSACTION" -> "DISPLAY-VALIDATION-ERRORS" [label="if business rules OK not equal Y"];
+    
+    "PROCESS-TRANSACTION" -> "CALCULATE-FEES";
+    "PROCESS-TRANSACTION" -> "CALCULATE-NET-AMOUNT";
+    "PROCESS-TRANSACTION" -> "UPDATE-BALANCES";
+    "PROCESS-TRANSACTION" -> "UPDATE-ACCOUNT-BALANCES";
+    "PROCESS-TRANSACTION" -> "CREATE-TRANSACTION-RECORD";
+    "PROCESS-TRANSACTION" -> "UPDATE-STATISTICS";
+    
+    "UPDATE-ACCOUNT-BALANCES" -> "UPDATE-FROM-ACCOUNT" [label="if from account not spaces"];
+    "UPDATE-ACCOUNT-BALANCES" -> "UPDATE-TO-ACCOUNT" [label="if to account not spaces"];
+    
+    "UPDATE-FROM-ACCOUNT" -> "LOG-ERROR" [label="if account status not equal 00"];
+    "UPDATE-TO-ACCOUNT" -> "LOG-ERROR" [label="if account status not equal 00"];
+    "CREATE-TRANSACTION-RECORD" -> "LOG-ERROR" [label="if transaction status not equal 00"];
+    
+    "PROCESS-TRANSACTION" -> "PROCESS-TRANSACTIONS";
+    "DISPLAY-VALIDATION-ERRORS" -> "PROCESS-TRANSACTIONS";
+    
+    "CLEANUP" -> "CLOSE-FILES";
+    "CLEANUP" -> "DISPLAY-SUMMARY";
+}
+]]>
+</FlowchartRepresentation>
+
+
+
+<ProgramStructureAndModules>
+    <MajorFunctionality>
+        <![CDATA[
+        The TRANPROC.cbl program contains several major modules within the PROCEDURE DIVISION, each implemented as paragraphs (no explicit "SECTION" keyword is used):
+
+        1. **MAIN-PROGRAM** (paragraph): The main control paragraph that orchestrates the entire transaction processing flow by performing initialization, transaction processing, and cleanup operations sequentially.
+
+        2. **INITIALIZATION** (paragraph): Handles program startup activities including getting current date/time, opening all required files (CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE, RATE-TABLE, ERROR-LOG), and displaying the program header.
+
+        3. **GET-CURRENT-DATE-TIME** (paragraph): Retrieves the current system date and time using COBOL intrinsic functions and stores them in working storage variables for use throughout the program.
+
+        4. **OPEN-FILES** (paragraph): Opens all five data files with appropriate access modes (INPUT for read-only files, I-O for update files, EXTEND for error log) and performs error checking on file status codes.
+
+        5. **DISPLAY-HEADER** (paragraph): Outputs the program banner and current date/time information to provide user feedback about program execution.
+
+        6. **PROCESS-TRANSACTIONS** (paragraph): The main transaction processing loop that continues until the user enters 'X' to exit. Uses PERFORM UNTIL to control the loop execution and coordinates validation and processing activities.
+
+        7. **GET-TRANSACTION-DETAILS** (paragraph): Interactive paragraph that prompts the user for transaction input including transaction type, account numbers, amounts, and other transaction details through ACCEPT statements.
+
+        8. **VALIDATE-TRANSACTION** (paragraph): Coordinates all validation activities by performing account validation, amount validation, limit checking, and business rule validation.
+
+        9. **VALIDATE-ACCOUNTS** (paragraph): Validates both source and destination accounts by checking their existence and active status through conditional PERFORM statements.
+
+        10. **VALIDATE-FROM-ACCOUNT** and **VALIDATE-TO-ACCOUNT** (paragraphs): Individual account validation paragraphs that read account records and verify account existence and active status.
+
+        11. **VALIDATE-AMOUNT** (paragraph): Ensures transaction amounts fall within acceptable business rule limits defined in the BUSINESS-RULES section.
+
+        12. **VALIDATE-LIMITS** (paragraph): Checks daily and monthly transaction limits by calculating current totals and comparing against predefined thresholds.
+
+        13. **CALCULATE-DAILY-TOTAL** and **CALCULATE-MONTHLY-TOTAL** (paragraphs): Calculate cumulative transaction amounts for the current day and month by reading through the TRANSACTION-FILE using START and READ NEXT operations.
+
+        14. **VALIDATE-BUSINESS-RULES** (paragraph): Implements complex business logic using EVALUATE TRUE statement to handle different transaction types (deposits, withdrawals, transfers, payments) with specific validation requirements for each type.
+
+        15. **VALIDATE-SUFFICIENT-FUNDS** (paragraph): Checks if the source account has adequate available balance to cover the requested transaction amount.
+
+        16. **PROCESS-TRANSACTION** (paragraph): Orchestrates the actual transaction processing by calculating fees, determining net amounts, and updating account balances.
+
+        17. **CALCULATE-FEES**, **CALCULATE-NET-AMOUNT**, and **UPDATE-BALANCES** (paragraphs): Handle fee calculations based on transaction type and update account balance information using EVALUATE statements for different transaction types.
+
+        18. **UPDATE-ACCOUNT-BALANCES** (paragraph): Coordinates the physical update of account records by performing updates for both source and destination accounts when applicable.
+
+        19. **UPDATE-FROM-ACCOUNT** and **UPDATE-TO-ACCOUNT** (paragraphs): Individual paragraphs that handle the REWRITE operations for account records with version control and audit trail updates.
+
+        20. **CREATE-TRANSACTION-RECORD** (paragraph): Creates a comprehensive transaction record with all relevant details including amounts, dates, audit information, and writes it to the TRANSACTION-FILE.
+
+        21. **UPDATE-STATISTICS** (paragraph): Maintains running totals of transaction amounts and fees for summary reporting purposes.
+
+        22. **DISPLAY-VALIDATION-ERRORS** (paragraph): Provides user feedback by displaying appropriate error messages based on validation flag settings using conditional IF statements.
+
+        23. **LOG-ERROR** (paragraph): Handles error logging by writing detailed error information to the ERROR-LOG file with timestamps and context information.
+
+        24. **CLEANUP** (paragraph): Performs program termination activities including closing all files and displaying processing summary information.
+
+        25. **CLOSE-FILES** (paragraph): Systematically closes all opened files to ensure proper resource cleanup.
+
+        26. **DISPLAY-SUMMARY** (paragraph): Outputs final processing statistics including success counts, error counts, total amounts, and return codes.
+        ]]>
+    </MajorFunctionality>
+    <ModulesContributeToProgramObjective>
+        <![CDATA[
+        Each module contributes to the program's overall objective of processing banking transactions safely and accurately:
+
+        **Initialization Modules** (INITIALIZATION, GET-CURRENT-DATE-TIME, OPEN-FILES, DISPLAY-HEADER): Establish the runtime environment by opening necessary data files, capturing timestamps for audit purposes, and providing user feedback. These modules ensure all required resources are available before transaction processing begins.
+
+        **Input Collection Module** (GET-TRANSACTION-DETAILS): Enables interactive transaction entry by prompting users for all necessary transaction details. This module adapts its input requirements based on transaction type, collecting only relevant information for each transaction category.
+
+        **Validation Modules** (VALIDATE-TRANSACTION, VALIDATE-ACCOUNTS, VALIDATE-FROM-ACCOUNT, VALIDATE-TO-ACCOUNT, VALIDATE-AMOUNT, VALIDATE-LIMITS, CALCULATE-DAILY-TOTAL, CALCULATE-MONTHLY-TOTAL, VALIDATE-BUSINESS-RULES, VALIDATE-SUFFICIENT-FUNDS): Form the core security and business rule enforcement layer. These modules prevent invalid transactions by verifying account existence, checking balances, enforcing transaction limits, and ensuring compliance with banking regulations. The validation framework protects against overdrafts, fraud, and regulatory violations.
+
+        **Transaction Processing Modules** (PROCESS-TRANSACTION, CALCULATE-FEES, CALCULATE-NET-AMOUNT, UPDATE-BALANCES): Execute the actual financial transactions by calculating applicable fees, determining net transaction amounts, and updating account balances according to transaction type. These modules implement the core banking business logic for deposits, withdrawals, transfers, and payments.
+
+        **Data Persistence Modules** (UPDATE-ACCOUNT-BALANCES, UPDATE-FROM-ACCOUNT, UPDATE-TO-ACCOUNT, CREATE-TRANSACTION-RECORD): Ensure transaction permanence and audit trail creation by updating account records and creating detailed transaction records. These modules maintain data integrity through version control and provide complete audit trails for regulatory compliance.
+
+        **Control and Monitoring Modules** (MAIN-PROGRAM, PROCESS-TRANSACTIONS, UPDATE-STATISTICS): Orchestrate the overall program flow and maintain processing statistics. The main control loop enables continuous transaction processing while tracking performance metrics.
+
+        **Error Handling and Reporting Modules** (DISPLAY-VALIDATION-ERRORS, LOG-ERROR, CLEANUP, CLOSE-FILES, DISPLAY-SUMMARY): Provide comprehensive error management and reporting capabilities. These modules ensure users receive appropriate feedback, errors are logged for investigation, and processing summaries are available for reconciliation purposes.
+
+        The modular design enables maintainable code with clear separation of concerns, making it easier to modify business rules, add new transaction types, or enhance validation logic without affecting other program components.
+        ]]>
+    </ModulesContributeToProgramObjective>
+    <ModuleDependencies>
+        <![CDATA[
+        The program exhibits a hierarchical dependency structure with clear control flow and data dependencies:
+
+        **Primary Control Flow Dependencies:**
+        - MAIN-PROGRAM depends on INITIALIZATION, PROCESS-TRANSACTIONS, and CLEANUP paragraphs in sequential order
+        - INITIALIZATION depends on GET-CURRENT-DATE-TIME, OPEN-FILES, and DISPLAY-HEADER paragraphs
+        - PROCESS-TRANSACTIONS depends on GET-TRANSACTION-DETAILS, VALIDATE-TRANSACTION, PROCESS-TRANSACTION, UPDATE-ACCOUNT-BALANCES, CREATE-TRANSACTION-RECORD, UPDATE-STATISTICS, and DISPLAY-VALIDATION-ERRORS paragraphs
+        - CLEANUP depends on CLOSE-FILES and DISPLAY-SUMMARY paragraphs
+
+        **Validation Chain Dependencies:**
+        - VALIDATE-TRANSACTION depends on VALIDATE-ACCOUNTS, VALIDATE-AMOUNT, VALIDATE-LIMITS, and VALIDATE-BUSINESS-RULES paragraphs
+        - VALIDATE-ACCOUNTS conditionally depends on VALIDATE-FROM-ACCOUNT and VALIDATE-TO-ACCOUNT paragraphs based on transaction type
+        - VALIDATE-LIMITS depends on CALCULATE-DAILY-TOTAL and CALCULATE-MONTHLY-TOTAL paragraphs for limit checking
+        - VALIDATE-BUSINESS-RULES depends on VALIDATE-SUFFICIENT-FUNDS paragraph for withdrawal and transfer transactions
+
+        **Transaction Processing Dependencies:**
+        - PROCESS-TRANSACTION depends on CALCULATE-FEES, CALCULATE-NET-AMOUNT, and UPDATE-BALANCES paragraphs in sequence
+        - UPDATE-ACCOUNT-BALANCES conditionally depends on UPDATE-FROM-ACCOUNT and UPDATE-TO-ACCOUNT paragraphs based on transaction type
+
+        **Data Dependencies:**
+        - All validation paragraphs depend on successful file opening performed by OPEN-FILES
+        - Account validation paragraphs (VALIDATE-FROM-ACCOUNT, VALIDATE-TO-ACCOUNT) depend on ACCOUNT-FILE being accessible
+        - Transaction limit calculations (CALCULATE-DAILY-TOTAL, CALCULATE-MONTHLY-TOTAL) depend on TRANSACTION-FILE being accessible
+        - Account update paragraphs depend on temporary storage areas populated during validation
+        - CREATE-TRANSACTION-RECORD depends on calculated amounts and validated account information
+
+        **Error Handling Dependencies:**
+        - LOG-ERROR paragraph is called by multiple modules when file operations fail
+        - DISPLAY-VALIDATION-ERRORS depends on validation flags set by various validation paragraphs
+        - All file operation paragraphs have implicit dependencies on LOG-ERROR for error reporting
+
+        **Shared Resource Dependencies:**
+        - All paragraphs that perform file operations depend on file status variables defined in WORKING-STORAGE
+        - Transaction processing paragraphs depend on INPUT-PARAMETERS populated by GET-TRANSACTION-DETAILS
+        - Validation paragraphs depend on VALIDATION-FLAGS and CALCULATED-FIELDS working storage areas
+        - Summary reporting depends on statistics maintained by UPDATE-STATISTICS
+
+        **Conditional Dependencies:**
+        - Some dependencies are conditional based on transaction type (deposits don't require source account validation)
+        - Error handling dependencies are conditional based on operation success/failure
+        - Account update dependencies vary based on whether transactions involve one or two accounts
+
+        The dependency structure ensures proper sequencing of operations, data integrity, and comprehensive error handling while maintaining modularity and reusability of individual components.
+        ]]>
+    </ModuleDependencies>
+</ProgramStructureAndModules>
+
+<ControlFlowAndLogic>
+    <ControlFlowExplanation>
+        <![CDATA[
+        The TRANPROC program follows a structured control flow with the following sequence:
+
+        1. **Main Program Entry**: The program starts at MAIN-PROGRAM paragraph which performs three sequential operations:
+           - PERFORM INITIALIZATION
+           - PERFORM PROCESS-TRANSACTIONS  
+           - PERFORM CLEANUP
+           - STOP RUN
+
+        2. **Initialization Phase**: The INITIALIZATION paragraph executes three sub-processes:
+           - PERFORM GET-CURRENT-DATE-TIME: Retrieves current system date and time
+           - PERFORM OPEN-FILES: Opens all required files (CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE, RATE-TABLE, ERROR-LOG)
+           - PERFORM DISPLAY-HEADER: Shows program header information
+
+        3. **File Opening Control Flow**: In OPEN-FILES, each file opening operation includes error checking:
+           - If any file status is not '00', the program performs LOG-ERROR, sets return code to 16, and terminates with STOP RUN
+           - This creates multiple potential exit points during initialization
+
+        4. **Main Processing Loop**: PROCESS-TRANSACTIONS contains the core business logic with a main loop:
+           - PERFORM UNTIL IN-TRANSACTION-TYPE = 'X' creates the primary processing loop
+           - Within the loop: PERFORM GET-TRANSACTION-DETAILS to collect user input
+           - Conditional processing: IF IN-TRANSACTION-TYPE NOT = 'X' then proceed with validation and processing
+
+        5. **Transaction Processing Flow**: For each valid transaction:
+           - PERFORM VALIDATE-TRANSACTION
+           - IF VAL-BUSINESS-RULES-OK = 'Y' then execute processing steps:
+             * PERFORM PROCESS-TRANSACTION
+             * PERFORM UPDATE-ACCOUNT-BALANCES  
+             * PERFORM CREATE-TRANSACTION-RECORD
+             * PERFORM UPDATE-STATISTICS
+           - ELSE PERFORM DISPLAY-VALIDATION-ERRORS
+
+        6. **Validation Chain**: VALIDATE-TRANSACTION performs a sequence of validation steps:
+           - PERFORM VALIDATE-ACCOUNTS
+           - PERFORM VALIDATE-AMOUNT
+           - PERFORM VALIDATE-LIMITS
+           - PERFORM VALIDATE-BUSINESS-RULES
+
+        7. **Account Validation Flow**: VALIDATE-ACCOUNTS has conditional execution:
+           - IF IN-FROM-ACCOUNT NOT = SPACES then PERFORM VALIDATE-FROM-ACCOUNT
+           - IF IN-TO-ACCOUNT NOT = SPACES then PERFORM VALIDATE-TO-ACCOUNT
+
+        8. **Transaction Processing Steps**: PROCESS-TRANSACTION executes three sequential operations:
+           - PERFORM CALCULATE-FEES
+           - PERFORM CALCULATE-NET-AMOUNT
+           - PERFORM UPDATE-BALANCES
+
+        9. **Account Update Flow**: UPDATE-ACCOUNT-BALANCES has conditional execution:
+           - IF IN-FROM-ACCOUNT NOT = SPACES then PERFORM UPDATE-FROM-ACCOUNT
+           - IF IN-TO-ACCOUNT NOT = SPACES then PERFORM UPDATE-TO-ACCOUNT
+
+        10. **Cleanup Phase**: CLEANUP performs two final operations:
+            - PERFORM CLOSE-FILES: Closes all opened files
+            - PERFORM DISPLAY-SUMMARY: Shows processing statistics
+
+        11. **Error Handling Flow**: Throughout the program, error conditions trigger:
+            - PERFORM LOG-ERROR when file operations fail
+            - Error logging writes to ERROR-LOG file
+            - Error counting increments WS-ERROR-COUNT
+
+        The program uses a combination of sequential execution, conditional branching, and loop structures to manage the transaction processing workflow. The main control deviation from linear flow occurs in the transaction processing loop and the multiple conditional validations and updates based on transaction types.
+        ]]>
+    </ControlFlowExplanation>
+</ControlFlowAndLogic>
+
+
+
+<DecisionPointsAndConditionalLogic>
+    <MajorDecisionPoints>
+        <![CDATA[
+        The program contains several major decision points that control the flow of execution:
+
+        1. **File Status Validation Decision Points**: Multiple file opening operations check file status
+           - Condition: IF CUSTOMER-STATUS NOT = '00', ACCOUNT-STATUS NOT = '00', TRANSACTION-STATUS NOT = '00', RATE-STATUS NOT = '00', ERROR-STATUS NOT = '00'
+           - Each triggers error logging and program termination
+
+        2. **Main Processing Loop Decision Point**: Controls the primary transaction processing loop
+           - Condition: PERFORM UNTIL IN-TRANSACTION-TYPE = 'X'
+           - Determines when to exit the main processing loop
+
+        3. **Transaction Type Validation Decision Point**: Determines if transaction should be processed
+           - Condition: IF IN-TRANSACTION-TYPE NOT = 'X'
+           - Controls whether to proceed with transaction validation and processing
+
+        4. **Business Rules Validation Decision Point**: Core validation checkpoint
+           - Condition: IF VAL-BUSINESS-RULES-OK = 'Y'
+           - Determines whether to process the transaction or display validation errors
+
+        5. **Account Existence Decision Points**: Controls account validation flow
+           - Condition: IF IN-FROM-ACCOUNT NOT = SPACES
+           - Condition: IF IN-TO-ACCOUNT NOT = SPACES
+           - Determines which accounts need validation
+
+        6. **Transaction Type Processing Decision Point**: Uses EVALUATE statement for transaction-specific logic
+           - Conditions: WHEN IN-DEPOSIT, WHEN IN-WITHDRAWAL, WHEN IN-TRANSFER OR IN-PAYMENT, WHEN OTHER
+           - Controls transaction-specific processing in multiple paragraphs
+
+        7. **Account Update Decision Points**: Controls which accounts get updated
+           - Condition: IF IN-FROM-ACCOUNT NOT = SPACES then PERFORM UPDATE-FROM-ACCOUNT
+           - Condition: IF IN-TO-ACCOUNT NOT = SPACES then PERFORM UPDATE-TO-ACCOUNT
+
+        8. **Validation Flag Decision Points**: Multiple validation checks
+           - Account existence checks: VAL-FROM-ACCOUNT-EXISTS, VAL-TO-ACCOUNT-EXISTS
+           - Account status checks: VAL-FROM-ACCOUNT-ACTIVE, VAL-TO-ACCOUNT-ACTIVE
+           - Fund availability: VAL-SUFFICIENT-FUNDS
+           - Limit compliance: VAL-WITHIN-LIMITS, VAL-AMOUNT-VALID
+
+        9. **Error Display Decision Points**: Controls error message display
+           - Multiple IF conditions check validation flags to determine which error messages to display
+           - Each validation flag triggers specific error message display
+        ]]>
+    </MajorDecisionPoints>
+    <DecisionPointsConditionsRulesExplain>
+        <![CDATA[
+        The conditions and rules governing each decision point are:
+
+        1. **File Status Validation Rules**:
+           - Rule: All file operations must return status '00' for success
+           - Impact: Any non-zero file status causes immediate program termination with return code 16
+           - Flow Impact: Creates multiple potential early exit points during initialization
+
+        2. **Main Processing Loop Rules**:
+           - Rule: Continue processing until user enters 'X' as transaction type
+           - Impact: Controls the primary business logic execution cycle
+           - Flow Impact: Enables continuous transaction processing until user chooses to exit
+
+        3. **Transaction Type Validation Rules**:
+           - Rule: Only process transactions when type is not 'X' (exit command)
+           - Impact: Prevents processing of exit command as a transaction
+           - Flow Impact: Allows clean loop termination without unnecessary processing
+
+        4. **Business Rules Validation Rules**:
+           - Rule: All validation flags must pass for VAL-BUSINESS-RULES-OK to be 'Y'
+           - Composite validation includes: account existence, account status, sufficient funds, amount limits, and transaction-specific rules
+           - Impact: Determines whether transaction proceeds to processing or error display
+           - Flow Impact: Creates the main branch between successful processing and error handling
+
+        5. **Account Validation Rules**:
+           - Rule: Only validate accounts that are specified (not SPACES)
+           - Impact: Allows for transaction types that don't require both from and to accounts
+           - Flow Impact: Enables flexible validation based on transaction type requirements
+
+        6. **Transaction Type Processing Rules**:
+           - DEPOSIT: Requires valid to-account, adds amount to account balance
+           - WITHDRAWAL: Requires valid from-account with sufficient funds, subtracts amount plus fees
+           - TRANSFER/PAYMENT: Requires both valid accounts with sufficient funds in from-account, moves amount between accounts
+           - Impact: Each transaction type follows different business logic and account update patterns
+           - Flow Impact: Creates transaction-specific processing paths within the same program structure
+
+        7. **Account Update Rules**:
+           - Rule: Only update accounts that are involved in the transaction
+           - Impact: Prevents unnecessary file operations and maintains data integrity
+           - Flow Impact: Optimizes performance by updating only relevant account records
+
+        8. **Validation Flag Rules**:
+           - Account Existence: Account must be found in ACCOUNT-FILE
+           - Account Status: Account status must be 'O' (Open) for active accounts
+           - Sufficient Funds: Available balance must be >= transaction amount for debits
+           - Amount Limits: Transaction amount must be within daily and monthly limits and between minimum and maximum transaction amounts
+           - Impact: Each validation creates a gate that must pass for transaction approval
+           - Flow Impact: Creates multiple validation checkpoints that can halt transaction processing
+
+        9. **Error Display Rules**:
+           - Rule: Display specific error messages based on which validation flags failed
+           - Impact: Provides detailed feedback to users about why transactions failed
+           - Flow Impact: Ensures users receive appropriate error information without processing invalid transactions
+
+        10. **Complex Nested Logic**:
+            - The VALIDATE-BUSINESS-RULES paragraph contains complex nested conditional logic with EVALUATE TRUE statement containing multiple WHEN conditions, each with nested IF statements checking multiple validation flags
+            - This creates a complex decision tree that evaluates different combinations of conditions based on transaction type
+            - The nesting level exceeds simple conditional logic, making it a complex control structure that determines the final validation outcome
+        ]]>
+    </DecisionPointsConditionsRulesExplain>
+</DecisionPointsAndConditionalLogic>
+
+<DataFlowAndManipulation>
+    <DataFlow>
+        <![CDATA[
+        The TRANPROC program processes banking transactions through a comprehensive data flow involving five key datasets:
+
+        **Input Data Sources:**
+        - CUSTOMER-FILE: Indexed file containing customer information, opened as INPUT for validation purposes
+        - ACCOUNT-FILE: Indexed file containing account records, opened as I-O for reading account details and updating balances
+        - RATE-TABLE: Indexed file containing interest rates and fee structures, opened as INPUT for fee calculations
+        - TRANSACTION-FILE: Indexed file for storing transaction records, opened as I-O for creating new transaction entries
+        - ERROR-LOG: Sequential file opened as EXTEND for logging errors during processing
+
+        **Data Reading Process:**
+        The program reads transaction details interactively from user input including transaction type (DP/WD/TR/PM/FE), account numbers, amounts, descriptions, and channel information. For validation, it performs dynamic reads on CUSTOMER-FILE and ACCOUNT-FILE using account numbers as keys to retrieve customer and account records into temporary storage areas (TEMP-FROM-ACCOUNT-RECORD, TEMP-TO-ACCOUNT-RECORD).
+
+        **Data Processing Flow:**
+        1. Transaction details are captured through interactive ACCEPT statements
+        2. Account validation is performed by reading ACCOUNT-FILE records using ACCT-NUMBER as the key
+        3. Business rule validation checks account status, balance sufficiency, and transaction limits
+        4. Daily and monthly transaction totals are calculated by sequentially reading TRANSACTION-FILE records
+        5. Fee calculations are performed using business rule constants and rate information
+        6. Account balances are updated in temporary storage areas
+        7. Updated account records are written back to ACCOUNT-FILE using REWRITE operations
+        8. New transaction records are created and written to TRANSACTION-FILE
+        9. Error information is logged to ERROR-LOG when file operations fail
+
+        **Data Output and Updates:**
+        Successfully processed transactions result in updated ACCOUNT-FILE records with new balances and audit information, new TRANSACTION-RECORD entries in TRANSACTION-FILE with complete transaction details, and summary statistics displayed to the user. Error conditions generate entries in ERROR-LOG with timestamps and detailed error information.
+        ]]>
+    </DataFlow>
+    <DataTransformations>
+        <![CDATA[
+        The program performs several critical data transformations and calculations:
+
+        **Balance Calculations:**
+        Account balances undergo transformation based on transaction type:
+        - Deposits: ADD IN-AMOUNT to both ACCT-CURRENT-BALANCE and ACCT-AVAILABLE-BALANCE of target account
+        - Withdrawals: SUBTRACT CALC-NET-AMOUNT from both balance fields of source account
+        - Transfers/Payments: SUBTRACT CALC-NET-AMOUNT from source account and ADD IN-AMOUNT to target account
+
+        **Fee Calculations:**
+        The program transforms transaction amounts by calculating applicable fees:
+        - Transfer fees: COMPUTE CALC-FEE-AMOUNT = IN-AMOUNT * BR-TRANSFER-FEE-RATE (0.0250)
+        - Overdraft fees: Applied when ACCT-CURRENT-BALANCE < 0, using BR-OVERDRAFT-LIMIT value
+        - Net amount calculation: COMPUTE CALC-NET-AMOUNT = IN-AMOUNT + CALC-FEE-AMOUNT + CALC-TAX-AMOUNT
+
+        **Date and Time Transformations:**
+        Current system date and time are captured using FUNCTION CURRENT-DATE and FUNCTION CURRENT-TIME, then applied to multiple transaction record fields (TRANS-CREATE-DATE, TRANS-POST-DATE, TRANS-VALUE-DATE, TRANS-EFFECTIVE-DATE) and account activity tracking (ACCT-LAST-ACTIVITY).
+
+        **Transaction Limit Calculations:**
+        Daily and monthly transaction totals are calculated by:
+        - Reading TRANSACTION-FILE sequentially starting from LOW-VALUES
+        - Filtering transactions by account number and date ranges
+        - Accumulating amounts: ADD TRANS-AMOUNT TO CALC-DAILY-TOTAL for same-day transactions
+        - Monthly totals use date substring comparison: TRANS-CREATE-DATE(1:6) = WS-CURRENT-DATE(1:6)
+
+        **Data Format Transformations:**
+        - Transaction IDs are generated using FUNCTION CONCATENATE('TXN', FUNCTION RANDOM)
+        - Error timestamps are formatted by concatenating date and time with spaces
+        - Account audit fields are updated: ADD 1 TO ACCT-VERSION and ACCT-CHANGE-COUNT
+        - Transaction sequence numbers are incremented: ADD 1 TO WS-TRANSACTION-SEQUENCE
+
+        **Status and Flag Transformations:**
+        Validation flags are set based on business rule evaluations:
+        - Account existence flags (VAL-FROM-ACCOUNT-EXISTS, VAL-TO-ACCOUNT-EXISTS) set to 'Y' or 'N'
+        - Account status validation checks ACCT-STATUS = 'O' for active accounts
+        - Sufficient funds validation compares ACCT-AVAILABLE-BALANCE >= IN-AMOUNT
+        - Business rule compliance flag (VAL-BUSINESS-RULES-OK) aggregates all validation results
+        ]]>
+    </DataTransformations>
+</DataFlowAndManipulation>
+
+
+
+</OverallProgramLogicAndFlow>
+
+
+
+<ProgramLogicAndFunctionality>
+
+<ProgramLogic1>
+     <![CDATA[
+     This rule establishes a comprehensive program control and monitoring framework that governs transaction processing system execution and performance tracking. The rule operates through three interconnected control mechanisms that ensure system integrity and provide operational visibility.
+
+The rule first implements a critical system availability check by monitoring file access operations during program initialization. When the system attempts to open essential data files including customer records, account records, transaction records, and rate tables, the rule evaluates the success of each operation. If any file cannot be accessed properly, the rule immediately sets a failure status code of 16 and terminates program execution to prevent processing with incomplete or unavailable data resources.
+
+The rule maintains continuous error monitoring throughout transaction processing operations. Each time a system error occurs during file operations, account updates, or transaction record creation, the rule increments an error counter to track the cumulative number of processing failures. This error accumulation provides quantitative measurement of system reliability and helps identify patterns of operational issues that may require attention.
+
+The rule also tracks successful transaction completions by incrementing a success counter each time a complete transaction cycle is processed without errors. A successful transaction must pass all validation checks, complete all processing steps including fee calculations and balance updates, successfully update account records, create transaction records, and update system statistics. Only when all these steps complete successfully does the rule count the transaction as successful.
+
+At program completion, the rule provides a comprehensive summary that includes the total number of successful transactions processed, the total number of errors encountered, the cumulative transaction amounts processed, the total fees collected, and the final program execution status code. This summary enables business analysis of system performance, transaction volume, revenue generation, and operational quality metrics.
+     ]]>
+</ProgramLogic1>
+
+<ProgramLogic2>
+     <![CDATA[
+     This rule implements a fundamental account qualification control that ensures all banking transactions can only be processed against valid and operational accounts. The rule operates as a gatekeeper mechanism that validates both the existence and operational status of accounts before any financial transaction is permitted to proceed.
+
+The rule functions through a two-tier validation process. First, it verifies account existence by attempting to locate the specified account records in the banking system's account database. For transactions requiring a source account (such as withdrawals, transfers, and payments), the system confirms that the account from which funds will be debited actually exists in the system. Similarly, for transactions requiring a destination account (such as deposits, transfers, and payments), the system validates that the account to which funds will be credited is present in the database.
+
+Second, the rule enforces account status validation by examining the operational status of each involved account. The system specifically checks that accounts have an "Open" status, which indicates they are currently active and available for transaction processing. This prevents transactions from being processed against accounts that may be closed, frozen, suspended, or in any other non-operational state.
+
+The rule applies different validation requirements based on the transaction type. For deposit transactions, only the destination account must exist and be active since no source account is involved. For withdrawal transactions, only the source account requires validation since funds are being removed from the system. For transfer and payment transactions, both source and destination accounts must exist and maintain active status since funds move between two accounts within the system.
+
+This qualification rule serves as a critical control mechanism that protects the banking system from processing erroneous transactions, prevents funds from being lost to invalid accounts, and ensures compliance with banking regulations that require proper account verification before transaction execution.
+     ]]>
+</ProgramLogic2>
+
+<ProgramLogic3>
+     <![CDATA[
+     This rule implements a comprehensive transaction validation framework that enforces multiple financial constraints and limits to ensure transaction integrity and regulatory compliance in banking operations.
+
+The rule validates transaction amounts against predefined minimum and maximum thresholds, ensuring that all transactions fall within acceptable monetary ranges. The minimum transaction limit prevents processing of micro-transactions that may not be cost-effective for the bank to handle, while the maximum transaction limit serves as a control mechanism to prevent unusually large transactions that could indicate fraud or require additional authorization levels.
+
+The rule enforces daily and monthly transaction limits by calculating cumulative transaction totals for specific accounts over defined time periods. The system examines historical transaction data to determine how much money has already been transacted on the current day and within the current month. When a new transaction is requested, the rule verifies that adding this transaction amount to the existing daily total would not exceed the maximum daily transaction limit, and similarly for monthly totals. This prevents excessive account activity that could indicate suspicious behavior or help customers manage their spending within predetermined boundaries.
+
+The rule validates account balance sufficiency before authorizing debit transactions such as withdrawals, transfers, and payments. It compares the requested transaction amount against the available account balance to ensure adequate funds exist to complete the transaction. For accounts with overdraft protection, the rule considers the allowable overdraft limit as part of the available funds calculation. This prevents unauthorized overdrafts while accommodating legitimate transactions for customers who have overdraft arrangements.
+
+All three validation components must pass successfully for the overall transaction validation to be approved. If any single validation fails - whether due to amount limits, daily/monthly restrictions, or insufficient funds - the entire transaction is rejected. This comprehensive approach ensures that transactions meet all necessary financial and regulatory requirements before processing, protecting both the bank and its customers from unauthorized or problematic transactions.
+     ]]>
+</ProgramLogic3>
+
+<ProgramLogic4>
+     <![CDATA[
+     This rule serves as a comprehensive transaction authorization gate that determines whether a banking transaction can proceed based on multiple validation criteria. The rule first ensures that fundamental validations have passed, including amount validity and transaction limits compliance. If these basic checks fail, the transaction is immediately rejected.
+
+The rule then applies transaction-type-specific validation logic. For deposit transactions, it verifies that the destination account exists in the system and maintains an active status. For withdrawal transactions, it validates that the source account exists, remains active, and contains sufficient available funds to cover the requested withdrawal amount. For transfer and payment transactions, the rule performs dual account validation by checking that both source and destination accounts exist and are active, while also ensuring the source account has adequate funds available.
+
+The rule rejects any transaction types that are not explicitly supported by the system. Throughout this validation process, the rule maintains strict business controls by requiring all applicable conditions to be satisfied simultaneously - partial compliance is not acceptable.
+
+Upon completion of all validations, the rule sets an authorization flag that serves as the definitive decision point for transaction processing. When authorization is granted, the main system proceeds with transaction execution, account balance updates, and transaction record creation. When authorization is denied, the system displays appropriate validation error messages to inform users of the specific compliance failures that prevented transaction processing.
+     ]]>
+</ProgramLogic4>
+
+<ProgramLogic5>
+     <![CDATA[
+     This rule implements a fee calculation and total cost determination system for banking transactions. The rule operates by evaluating the transaction type and account conditions to calculate three key financial components.
+
+     For transfer transactions, the rule applies a percentage-based service fee by multiplying the transaction amount by a transfer fee rate of 2.5 percent. This generates revenue for the bank on fund transfer services between accounts.
+
+     For withdrawal transactions, the rule checks if the account's current balance is negative, indicating an overdraft situation. When an overdraft condition exists, the rule applies a fixed overdraft penalty fee of one thousand dollars. This fee serves as both a revenue source and a deterrent for account overdrafts.
+
+     For all other transaction types including deposits, payments, and fee transactions, the rule applies no additional fees, keeping the fee amount at zero.
+
+     The rule also initializes a tax component to zero, providing a framework for future tax calculations but currently implementing no tax logic.
+
+     Finally, the rule calculates the total net amount by combining the original transaction amount with any applicable fees and taxes. This net amount represents the complete cost that will be debited from the customer's account, ensuring that both the requested transaction amount and all associated charges are properly captured in the account balance updates.
+
+     This rule ensures consistent fee application across different transaction types while supporting the bank's fee-based revenue model and maintaining accurate cost accounting for all banking transactions.
+     ]]>
+</ProgramLogic5>
+
+<ProgramLogic6>
+     <![CDATA[
+     This rule implements the fundamental banking principle of double-entry accounting by calculating updated account balances based on transaction type. The rule determines how account balances are modified when financial transactions are processed.
+
+For deposit transactions, the rule increases both the current balance and available balance of the receiving account by the full transaction amount. This reflects money being added to the customer's account.
+
+For withdrawal transactions, the rule decreases both the current balance and available balance of the source account by the net transaction amount, which includes the original withdrawal amount plus any applicable fees such as overdraft charges. This ensures that fees are properly deducted from the customer's account balance.
+
+For transfer and payment transactions, the rule performs a dual balance update operation. It decreases both balance types in the source account by the net amount (including fees), while simultaneously increasing both balance types in the destination account by the original transaction amount (excluding fees). This maintains the integrity of the transfer while ensuring fees are charged only to the originating account.
+
+The rule also updates the last activity date for all affected accounts to maintain an audit trail of when balance changes occurred. This assignment rule ensures that account balances accurately reflect the financial impact of each transaction type while properly handling fee calculations and maintaining consistency across both current and available balance fields.
+     ]]>
+</ProgramLogic6>
+
+<ProgramLogic7>
+     <![CDATA[
+     This rule implements transaction limit controls that protect against excessive financial exposure by enforcing daily and monthly spending restrictions. The rule calculates cumulative transaction amounts for risk management and regulatory compliance purposes.
+
+The rule first determines the total amount of transactions that have already occurred for a specific account on the current day by examining all historical transaction records. It searches through the transaction file to find all records where the source account matches the current transaction's source account and the transaction creation date equals today's date. All qualifying transaction amounts are summed to produce a daily cumulative total.
+
+Similarly, the rule calculates a monthly cumulative total by examining all transaction records for the same source account where the transaction creation date falls within the current month. This involves comparing the year and month portions of the transaction dates to identify all transactions that occurred in the current calendar month, then summing their amounts.
+
+Once both daily and monthly totals are calculated, the rule evaluates whether adding the current transaction amount would exceed the established limits. The daily limit is set at ten thousand dollars, while the monthly limit is set at fifty thousand dollars. If adding the proposed transaction amount to the daily total would exceed the daily limit, the rule prevents the transaction from proceeding.
+
+This rule functions as both a calculation mechanism that derives cumulative totals from historical data and a decision mechanism that determines transaction approval based on limit thresholds. The rule ensures that customers cannot exceed predetermined spending limits within specified time periods, thereby controlling financial risk for both the institution and the customer while maintaining compliance with regulatory requirements for transaction monitoring and control.
+     ]]>
+</ProgramLogic7>
+
+<ProgramLogic8>
+     <![CDATA[
+     This rule implements a statistical tracking mechanism that accumulates financial metrics during transaction processing sessions. The rule maintains running totals of two key performance indicators throughout the program execution.
+
+The first component of this rule tracks the cumulative monetary value of all successfully processed transactions. Each time a transaction is completed successfully, the transaction amount is added to a running total that represents the aggregate dollar value of all transactions handled during the current processing session.
+
+The second component tracks the cumulative fee revenue generated from transaction processing. Each time a transaction is completed, any calculated fees associated with that transaction are added to a separate running total. These fees may include transfer fees, overdraft fees, or other transaction-specific charges that are computed based on the transaction type and applicable business fee rates.
+
+Both totals are initialized to zero at the start of the program and are incremented only when transactions are successfully validated and processed. The rule ensures that only completed transactions contribute to these statistical measures, providing accurate financial metrics for business reporting and analysis.
+
+The accumulated totals serve as essential business intelligence data that can be used for audit trails, performance monitoring, revenue tracking, and operational reporting. These metrics are displayed in the final processing summary to provide stakeholders with visibility into the financial impact and volume of transaction processing activities during each program execution session.
+     ]]>
+</ProgramLogic8>
+
+<ProgramLogic9>
+     <![CDATA[
+     This rule governs the comprehensive maintenance of account balance integrity and audit trail information during transaction processing in the banking system. The rule operates through a coordinated set of account field updates that ensure data consistency, regulatory compliance, and system accountability.
+
+The rule maintains two distinct balance types for each account. The current balance reflects the actual monetary position after transaction processing, while the available balance represents the spendable funds accessible for future transactions. For deposit transactions, both balance types increase by the transaction amount. For withdrawal transactions, both balances decrease by the net amount which includes the base transaction amount plus any applicable fees. For transfer and payment transactions, the rule decreases both balance types in the source account by the net amount and increases both balance types in the destination account by the base transaction amount.
+
+The rule implements automatic audit trail maintenance by updating the last activity timestamp to the current processing date whenever any transaction affects an account. This creates a chronological record of account usage that supports regulatory compliance and customer service requirements.
+
+Version control functionality is embedded within the rule through automatic incrementation of the account version number for every update operation. This mechanism provides optimistic concurrency control in multi-user environments, preventing data corruption when multiple processes attempt simultaneous account modifications.
+
+The rule tracks account modification frequency by incrementing a change counter with each account update. This statistical information supports system monitoring, fraud detection, and account activity analysis capabilities.
+
+Accountability is maintained through automatic assignment of the processing program identifier to the last modified field, creating a complete audit trail that identifies which system component performed each account update. This ensures traceability and supports troubleshooting and compliance verification activities.
+
+The rule operates as an integrated unit, ensuring that all account maintenance activities occur atomically to preserve data integrity and provide comprehensive audit information for every transaction processed by the banking system.
+     ]]>
+</ProgramLogic9>
+
+<ProgramLogic10>
+     <![CDATA[
+     This rule establishes a comprehensive transaction record creation and audit trail maintenance system that ensures complete documentation and traceability of all banking transactions. When a transaction is successfully validated and processed, the rule systematically creates a permanent transaction record by populating all required fields with appropriate values to maintain regulatory compliance and business audit requirements.
+
+The rule generates a unique transaction identifier by combining a standard prefix with a random number to ensure each transaction can be distinctly tracked. It assigns a sequential number to maintain proper ordering of transactions and records the specific type of transaction being processed, whether it is a deposit, withdrawal, transfer, payment, or fee transaction.
+
+All account information involved in the transaction is captured, including source and destination accounts where applicable, along with the account type classification to ensure proper categorization. The rule records both the original transaction amount and all calculated financial components including fees, taxes, and the final net amount to provide complete financial transparency.
+
+Comprehensive date and time stamping is implemented to establish when the transaction was created, posted, valued, and became effective, creating a complete temporal audit trail. The rule captures all descriptive information provided with the transaction, including descriptions, references, and check numbers when applicable.
+
+Channel and authorization tracking is maintained by recording how the transaction was initiated, which teller processed it, what terminal was used, and the approval level required. The rule sets appropriate flags to indicate whether any overrides were applied and assigns reason codes for standard processing.
+
+System integrity is preserved through audit fields that track which program created and last modified the transaction record, along with version control and change counting mechanisms. The rule initializes fields for future system enhancements such as IP address and session tracking while ensuring all current requirements are met for complete transaction documentation and regulatory compliance.
+     ]]>
+</ProgramLogic10>
+
+<ProgramLogic11>
+     <![CDATA[
+     This rule establishes a comprehensive error logging and audit trail mechanism that automatically captures and documents all transaction processing failures within the banking system. When any error occurs during transaction processing, the rule mandates the systematic recording of detailed error information to maintain regulatory compliance and support operational troubleshooting.
+
+The rule generates a precise timestamp by combining the current date and time to mark exactly when each error occurred, enabling chronological tracking of system failures. It identifies the specific program module where the error originated by recording the program identifier, which facilitates targeted debugging and system maintenance activities.
+
+The rule assigns standardized error messages to provide consistent high-level categorization of failure types for reporting and analysis purposes. It dynamically constructs detailed error information based on the specific type of file operation that failed, examining various file status conditions to determine whether the failure relates to customer file access, account file operations, transaction file processing, or other unknown errors.
+
+This rule enforces mandatory error documentation requirements by automatically incrementing an error counter and writing complete error records to a persistent error log file. The comprehensive error capture ensures that every system anomaly is documented with sufficient detail to support audit trails, meet regulatory compliance requirements, and enable effective operational troubleshooting and system maintenance.
+     ]]>
+</ProgramLogic11>
+
+
+
+</ProgramLogicAndFunctionality>
+
+
+
+<TheDataFlowAndDataDependencies>
+
+<DataFlow>
+<![CDATA[
+1. Input Data Flow:
+   - User input parameters flow into INPUT-PARAMETERS structure:
+     * IN-TRANSACTION-TYPE (transaction type codes: DP, WD, TR, PM, FE)
+     * IN-FROM-ACCOUNT (source account number)
+     * IN-TO-ACCOUNT (destination account number)
+     * IN-AMOUNT (transaction amount)
+     * IN-DESCRIPTION (transaction description)
+     * IN-REFERENCE (reference number)
+     * IN-CHECK-NUMBER (check number if applicable)
+     * IN-CHANNEL-TYPE (channel codes: BR, AT, OL, MB, PH, ML)
+     * IN-TELLER-ID (teller identifier)
+     * IN-TERMINAL-ID (terminal identifier)
+
+2. File Data Flow:
+   - CUSTOMER-FILE data flows into CUSTOMER-RECORD structure via CUSTOMER copybook
+   - ACCOUNT-FILE data flows into ACCOUNT-RECORD structure via ACCOUNT copybook, then to TEMP-FROM-ACCOUNT-RECORD and TEMP-TO-ACCOUNT-RECORD
+   - TRANSACTION-FILE data flows into TRANSACTION-RECORD structure via TRANSACTION copybook, then to TEMP-TRANSACTION-RECORD
+   - RATE-TABLE data flows into RATE-RECORD structure via RATE-TABLE copybook, then to TEMP-RATE-RECORD
+
+3. Validation Data Flow:
+   - Account validation results flow into VALIDATION-FLAGS:
+     * VAL-FROM-ACCOUNT-EXISTS, VAL-TO-ACCOUNT-EXISTS
+     * VAL-FROM-ACCOUNT-ACTIVE, VAL-TO-ACCOUNT-ACTIVE
+     * VAL-SUFFICIENT-FUNDS, VAL-WITHIN-LIMITS
+     * VAL-AMOUNT-VALID, VAL-BUSINESS-RULES-OK
+
+4. Calculation Data Flow:
+   - Fee calculations flow into CALCULATED-FIELDS:
+     * CALC-FEE-AMOUNT (computed from business rules)
+     * CALC-TAX-AMOUNT (tax calculations)
+     * CALC-NET-AMOUNT (total transaction amount including fees)
+     * CALC-NEW-FROM-BALANCE, CALC-NEW-TO-BALANCE (updated balances)
+     * CALC-DAILY-TOTAL, CALC-MONTHLY-TOTAL (limit validations)
+
+5. Transaction Processing Data Flow:
+   - Input parameters transform into transaction record fields
+   - Account balance updates flow from TEMP-FROM-ACCOUNT-RECORD and TEMP-TO-ACCOUNT-RECORD back to ACCOUNT-FILE
+   - New transaction record flows from TEMP-TRANSACTION-RECORD to TRANSACTION-FILE
+   - Statistics flow into WORKING-VARIABLES (WS-SUCCESS-COUNT, WS-ERROR-COUNT, WS-TOTAL-AMOUNT, WS-TOTAL-FEES)
+
+6. Error Handling Data Flow:
+   - File status codes flow into FILE-STATUS-FIELDS
+   - Error information flows into ERROR-RECORD structure and then to ERROR-LOG file
+   - Error messages flow from ERROR-MESSAGES to display output
+
+7. Output Data Flow:
+   - Success/error messages flow to display output
+   - Transaction summary statistics flow to final display
+   - Updated account records flow back to ACCOUNT-FILE
+   - New transaction records flow to TRANSACTION-FILE
+   - Error logs flow to ERROR-LOG file
+]]>
+</DataFlow>
+
+<DataDependency>
+<![CDATA[
+1. Account Validation Dependencies:
+   - FROM account validation depends on ACCOUNT-FILE record existence and ACCT-STATUS = 'O'
+   - TO account validation depends on ACCOUNT-FILE record existence and ACCT-STATUS = 'O'
+   - Transaction processing depends on successful account validation (VAL-FROM-ACCOUNT-EXISTS, VAL-TO-ACCOUNT-EXISTS, VAL-FROM-ACCOUNT-ACTIVE, VAL-TO-ACCOUNT-ACTIVE)
+
+2. Balance and Funds Dependencies:
+   - Sufficient funds validation depends on ACCT-AVAILABLE-BALANCE >= IN-AMOUNT
+   - Balance updates depend on current ACCT-CURRENT-BALANCE and ACCT-AVAILABLE-BALANCE values
+   - Overdraft fee calculation depends on ACCT-CURRENT-BALANCE being negative
+
+3. Business Rules Dependencies:
+   - Transaction limits depend on BR-MAX-DAILY-AMOUNT, BR-MAX-MONTHLY-AMOUNT, BR-MIN-TRANSACTION, BR-MAX-TRANSACTION
+   - Daily/monthly totals depend on existing TRANSACTION-FILE records for the same account and date ranges
+   - Fee calculations depend on BR-TRANSFER-FEE-RATE, BR-MAINTENANCE-FEE-RATE, BR-OVERDRAFT-LIMIT
+
+4. Transaction Type Dependencies:
+   - Deposit transactions depend on valid TO account only
+   - Withdrawal transactions depend on valid FROM account and sufficient funds
+   - Transfer/Payment transactions depend on both valid FROM and TO accounts plus sufficient funds
+   - Fee calculations vary based on transaction type (IN-DEPOSIT, IN-WITHDRAWAL, IN-TRANSFER, IN-PAYMENT)
+
+5. File Operation Dependencies:
+   - Account updates depend on successful file opens and valid file status codes
+   - Transaction record creation depends on successful ACCOUNT-FILE updates
+   - Error logging depends on ERROR-LOG file availability
+   - All file operations depend on corresponding FILE-STATUS-FIELDS values = '00'
+
+6. Audit Trail Dependencies:
+   - Account record updates depend on incrementing ACCT-VERSION and ACCT-CHANGE-COUNT
+   - Transaction records depend on WS-TRANSACTION-SEQUENCE for unique identification
+   - All audit fields depend on WS-CURRENT-DATE, WS-CURRENT-TIME, and WS-PROGRAM-NAME
+
+7. Data Integrity Dependencies:
+   - TEMP-FROM-ACCOUNT-RECORD and TEMP-TO-ACCOUNT-RECORD must be populated before balance calculations
+   - CALC-NET-AMOUNT depends on IN-AMOUNT + CALC-FEE-AMOUNT + CALC-TAX-AMOUNT
+   - Transaction record creation depends on all calculated amounts and validated account information
+
+8. Validation Sequence Dependencies:
+   - VAL-BUSINESS-RULES-OK depends on successful completion of all prior validations
+   - Transaction processing depends on VAL-BUSINESS-RULES-OK = 'Y'
+   - Account updates depend on successful transaction processing
+   - Statistics updates depend on successful transaction completion
+]]>
+</DataDependency>
+
+
+
+</TheDataFlowAndDataDependencies>
+
+
+
+<DatabaseInformation>
+
+<DatabaseOverview>
+<![CDATA[
+N/A
+
+The TRANPROC.cbl program does not interact with any SQL databases or database management systems. Instead, it operates exclusively with VSAM indexed files for data storage and retrieval. The program processes banking transactions using the following file-based data structures:
+
+- CUSTOMER-FILE: Indexed file containing customer information
+- ACCOUNT-FILE: Indexed file containing account details and balances
+- TRANSACTION-FILE: Indexed file storing transaction records
+- RATE-TABLE: Indexed file containing interest rates and fee structures
+- ERROR-LOG: Sequential file for logging errors and system events
+
+All data access is performed through standard COBOL file I/O operations (READ, WRITE, REWRITE) rather than SQL database operations.
+]]>
+</DatabaseOverview>
+
+
+
+<DatabaseSchema>
+<![CDATA[
+N/A
+]]>
+</DatabaseSchema>
+
+
+<SQLQueriesAndCommands>
+<![CDATA[
+N/A
+
+The COBOL program TRANPROC.cbl does not contain any SQL statements, cursors, commands, or transaction logic. This program uses traditional COBOL file I/O operations (READ, WRITE, REWRITE) to interact with indexed and sequential files rather than database tables. All data access is performed through COBOL file handling statements against the following files: CUSTOMER-FILE, ACCOUNT-FILE, TRANSACTION-FILE, RATE-TABLE, and ERROR-LOG.
+]]>
+</SQLQueriesAndCommands>
+
+<DataFlow>
+<![CDATA[
+N/A
+
+The COBOL program TRANPROC.cbl does not interact with database tables. Instead, it processes data through traditional COBOL file I/O operations with indexed and sequential files. The program reads from and writes to physical files (CUSTOMER.DAT, ACCOUNT.DAT, TRANSACTION.DAT, RATES.DAT, ERROR.LOG) using COBOL file handling statements rather than database operations.
+]]>
+</DataFlow>
+
+
+
+
+
+</DatabaseInformation>
+
+
+
+<ErrorAndAbendHandling>
+
+<OverallStrategy>
+<![CDATA[
+The TRANPROC.cbl program implements a comprehensive error handling strategy that focuses on file operation validation, business rule enforcement, and transaction integrity. The overall approach includes:
+
+1. File Status Monitoring: All file operations are monitored using file status codes, with immediate error detection and logging when operations fail.
+
+2. Validation-First Approach: The program validates all input data, account states, and business rules before processing any transactions, preventing invalid operations from occurring.
+
+3. Graceful Degradation: When errors occur, the program logs the error, displays appropriate messages, and continues processing other transactions rather than terminating abruptly.
+
+4. Audit Trail Maintenance: All errors are logged to an error log file with timestamps, program identification, and detailed error information for troubleshooting and compliance purposes.
+
+5. Return Code Management: The program uses standardized return codes to communicate processing status to calling systems or operators.
+]]>
+</OverallStrategy>
+
+<CommonErrorConditions>
+<![CDATA[
+The program is designed to handle the following common error conditions:
+
+1. File Access Errors:
+   - Customer file not found or inaccessible
+   - Account file not found or inaccessible
+   - Transaction file not found or inaccessible
+   - Rate table file not found or inaccessible
+   - Error log file creation or write failures
+
+2. Data Validation Errors:
+   - Invalid transaction amounts (below minimum or above maximum limits)
+   - Invalid transaction types
+   - Missing required input fields
+
+3. Account-Related Errors:
+   - Source account not found
+   - Destination account not found
+   - Account status is inactive, closed, frozen, or dormant
+   - Insufficient funds in source account
+
+4. Business Rule Violations:
+   - Transaction amount exceeds daily limits
+   - Transaction amount exceeds monthly limits
+   - Overdraft limit exceeded
+   - Invalid account combinations for transfers
+
+5. Record Update Errors:
+   - Account balance update failures
+   - Transaction record creation failures
+   - Version control conflicts during record updates
+]]>
+</CommonErrorConditions>
+
+<ErrorLoggingMechanisms>
+<![CDATA[
+The program implements a structured error logging mechanism through the LOG-ERROR paragraph:
+
+1. Error Log File Structure:
+   - Sequential organization error log file (ERROR.LOG)
+   - Each error record contains timestamp, program name, error message, and detailed error information
+
+2. Error Counter Management:
+   - Maintains WS-ERROR-COUNT to track total number of errors encountered during processing
+   - Increments error count each time LOG-ERROR is performed
+
+3. Detailed Error Information:
+   - Captures current date and time when error occurs
+   - Records program name (TRANPROC) for identification
+   - Includes specific file status codes for file operation errors
+   - Provides contextual error details based on the type of error encountered
+
+4. Error Categorization:
+   - File status errors are categorized by file type (CUSTOMER, ACCOUNT, TRANSACTION)
+   - Generic error handling for unknown error conditions
+   - Concatenated error details provide comprehensive troubleshooting information
+
+5. Persistent Logging:
+   - Error log file is opened in EXTEND mode to preserve historical error information
+   - All errors are written immediately to ensure no loss of error data
+]]>
+</ErrorLoggingMechanisms>
+
+<UserNotificationsAndInterfaceHandling>
+<![CDATA[
+The program provides comprehensive user notification through multiple display mechanisms:
+
+1. Validation Error Messages:
+   - Predefined error messages (ERR-MSG-01 through ERR-MSG-08) for common validation failures
+   - Specific messages for account not found, insufficient funds, inactive accounts, limit violations, and business rule violations
+   - DISPLAY-VALIDATION-ERRORS paragraph shows relevant error messages based on validation flag status
+
+2. Success Notifications:
+   - Success messages (SUC-MSG-01 through SUC-MSG-05) for completed transactions
+   - Transaction-specific success messages for deposits, withdrawals, transfers, and payments
+   - Immediate feedback when transactions are processed successfully
+
+3. Interactive User Interface:
+   - GET-TRANSACTION-DETAILS paragraph provides prompts for user input
+   - Clear instructions for transaction type, account numbers, amounts, and other required fields
+   - Graceful handling of user exit requests (transaction type 'X')
+
+4. Processing Summary:
+   - DISPLAY-SUMMARY paragraph provides comprehensive processing statistics
+   - Shows success count, error count, total transaction amounts, total fees, and final return code
+   - Formatted display with headers and separators for clear presentation
+
+5. Real-time Status Updates:
+   - Immediate display of error conditions during file operations
+   - Progress indicators through header display showing current date and time
+   - Contextual error messages for specific failure scenarios (account update errors, transaction record creation failures)
+]]>
+</UserNotificationsAndInterfaceHandling>
+
+
+
+</ErrorAndAbendHandling>
+
+
+
+<TheInputAndOutputProcessing>
+
+<InputRequirements>
+    <InputDataTypeAndSignificance>
+        <![CDATA[
+        The TRANPROC program accepts the following input data types:
+
+        1. Transaction Details (Interactive Input):
+           - Transaction Type (IN-TRANSACTION-TYPE): 2-character code indicating the type of banking transaction
+             * 'DP' - Deposit transaction
+             * 'WD' - Withdrawal transaction  
+             * 'TR' - Transfer transaction
+             * 'PM' - Payment transaction
+             * 'FE' - Fee transaction
+             * 'X' - Exit command to terminate processing
+           
+           - From Account (IN-FROM-ACCOUNT): 16-character account number for the source account in debiting transactions
+           
+           - To Account (IN-TO-ACCOUNT): 16-character account number for the destination account in crediting transactions
+           
+           - Amount (IN-AMOUNT): Numeric field (12 digits with 2 decimal places) representing the transaction amount
+           
+           - Description (IN-DESCRIPTION): 40-character text field providing transaction description
+           
+           - Reference (IN-REFERENCE): 20-character reference number for transaction tracking
+           
+           - Check Number (IN-CHECK-NUMBER): 10-character field for check-based transactions
+           
+           - Channel Type (IN-CHANNEL-TYPE): 2-character code indicating transaction channel
+             * 'BR' - Branch
+             * 'AT' - ATM
+             * 'OL' - Online
+             * 'MB' - Mobile Banking
+             * 'PH' - Phone
+             * 'ML' - Mail
+           
+           - Teller ID (IN-TELLER-ID): 8-character identifier for the processing teller
+           
+           - Terminal ID (IN-TERMINAL-ID): 8-character identifier for the processing terminal
+
+        2. File-Based Input Data:
+           - Customer File (CUSTOMER.DAT): Indexed file containing customer information including personal details, addresses, contact information, and account relationships
+           
+           - Account File (ACCOUNT.DAT): Indexed file containing account details including balances, limits, rates, features, and audit information
+           
+           - Rate Table (RATES.DAT): Indexed file containing interest rates, fees, and account-specific pricing information
+           
+           - Transaction File (TRANSACTION.DAT): Indexed file used for reading existing transaction history for limit validation
+        ]]>
+    </InputDataTypeAndSignificance>
+    
+</InputRequirements>
+
+<OutputSpecifications>
+    <OutputPurposeAndDownstreamUsage>
+        <![CDATA[
+        The TRANPROC program generates the following outputs:
+
+        1. Updated Account Records:
+           - Purpose: Maintains current account balances and transaction history
+           - Downstream Usage: Used by other banking applications for balance inquiries, statement generation, and regulatory reporting
+           - Updates both source and destination account balances based on transaction type
+
+        2. Transaction Records:
+           - Purpose: Creates permanent audit trail of all banking transactions
+           - Downstream Usage: Used for transaction history, dispute resolution, regulatory compliance, and financial reporting
+           - Provides complete transaction details including amounts, fees, dates, and audit information
+
+        3. Error Log Records:
+           - Purpose: Captures system errors and processing issues for troubleshooting
+           - Downstream Usage: Used by system administrators and support teams for error analysis and system monitoring
+           - Provides detailed error information with timestamps and context
+
+        4. Console Display Output:
+           - Purpose: Provides real-time feedback to operators during transaction processing
+           - Downstream Usage: Used by tellers and operators for immediate transaction status confirmation
+           - Includes transaction prompts, validation messages, and processing summaries
+
+        5. Processing Summary:
+           - Purpose: Provides session-level statistics and processing results
+           - Downstream Usage: Used for operational reporting and system monitoring
+           - Includes success counts, error counts, total amounts, and fees processed
+        ]]>
+    </OutputPurposeAndDownstreamUsage>
+    <OutputFormatAndStructure>
+        <FormattingRules>
+            <![CDATA[
+            1. Account Record Updates:
+               - Numeric fields maintain precision with implied decimal points
+               - Balance fields formatted as 9(12)V99 (14 digits with 2 decimal places)
+               - Date fields formatted as YYYYMMDD (8 characters)
+               - Version numbers incremented for audit trail
+               - Last modified fields updated with program name
+
+            2. Transaction Records:
+               - Transaction ID generated using concatenation of 'TXN' prefix and random function
+               - Sequence numbers assigned incrementally
+               - Amount fields formatted consistently with account records
+               - Date/time stamps use current system date and time
+               - Status codes use single character indicators ('C' for completed)
+
+            3. Error Log Records:
+               - Timestamp formatted as date and time concatenation with space separator
+               - Program name field populated with 'TRANPROC'
+               - Error messages use predefined 100-character format
+               - Error details use 200-character format with file status information
+
+            4. Console Display:
+               - Headers use consistent formatting with separator lines
+               - Numeric amounts displayed with appropriate decimal formatting
+               - Status messages use predefined 80-character format
+               - Summary information aligned for readability
+            ]]>
+        </FormattingRules>
+        <Structure>
+            <![CDATA[
+            1. Account Record Structure (ACCOUNT.cpy):
+               - ACCT-KEY: Account number (16 chars) and type (2 chars)
+               - ACCT-INFO: Customer ID, name, dates, and status
+               - ACCT-BALANCE: Current balance, available balance, hold amount, last activity
+               - ACCT-LIMITS: Daily, monthly, overdraft, and transfer limits
+               - ACCT-RATES: Interest rates, minimum balance, maintenance fees
+               - ACCT-FEATURES: Debit card, online banking, mobile banking, alerts flags
+               - ACCT-AUDIT: Created by, modified by, version, change count, last statement
+
+            2. Transaction Record Structure (TRANSACTION.cpy):
+               - TRANS-KEY: Transaction ID (20 chars) and sequence number (10 digits)
+               - TRANS-INFO: Transaction type and status codes
+               - TRANS-ACCOUNTS: From account, to account, and account type
+               - TRANS-AMOUNTS: Base amount, fees, taxes, and net amount
+               - TRANS-DATES: Create, post, value, and effective dates with time
+               - TRANS-DESCRIPTION: Primary and secondary descriptions, reference, check number
+               - TRANS-CHANNEL: Channel type, teller ID, terminal ID
+               - TRANS-BUSINESS-RULES: Override flags, approval level, approved by, reason code
+               - TRANS-AUDIT: Created by, modified by, version, change count, IP address, session ID
+
+            3. Error Log Record Structure:
+               - ERROR-TIMESTAMP: Date and time of error (20 chars)
+               - ERROR-PROGRAM: Program name generating error (8 chars)
+               - ERROR-MESSAGE: Error description (100 chars)
+               - ERROR-DETAILS: Additional error context (200 chars)
+
+            4. Console Display Structure:
+               - Header section with program title and current date/time
+               - Interactive prompts for transaction input
+               - Validation error messages with specific error codes
+               - Success confirmation messages
+               - Summary section with processing statistics and return codes
+            ]]>
+        </Structure>
+    </OutputFormatAndStructure>
+</OutputSpecifications>
+
+<ErrorHandling>
+    <InputDataErrorsHandling>
+        <![CDATA[
+        The program implements comprehensive error handling for input data issues:
+
+        1. Invalid Transaction Types:
+           - Error Detection: Validates transaction type against predefined 88-level conditions
+           - Error Notification: Displays "BUSINESS RULE VIOLATION" message (ERR-MSG-08)
+           - Corrective Action: Prompts user to re-enter valid transaction type, continues processing loop
+
+        2. Account Not Found Errors:
+           - Error Detection: INVALID KEY condition during account file reads
+           - Error Notification: Displays specific messages for source ("FROM ACCOUNT NOT FOUND") or destination ("TO ACCOUNT NOT FOUND") accounts
+           - Corrective Action: Sets validation flags to 'N', prevents transaction processing, prompts for re-entry
+
+        3. Inactive Account Errors:
+           - Error Detection: Checks account status field for non-'O' values
+           - Error Notification: Displays "ACCOUNT IS INACTIVE" message (ERR-MSG-04)
+           - Corrective Action: Sets validation flags to 'N', prevents transaction processing
+
+        4. Insufficient Funds Errors:
+           - Error Detection: Compares transaction amount against available balance
+           - Error Notification: Displays "INSUFFICIENT FUNDS" message (ERR-MSG-03)
+           - Corrective Action: Sets VAL-SUFFICIENT-FUNDS to 'N', prevents transaction processing
+
+        5. Amount Validation Errors:
+           - Error Detection: Validates amount against minimum ($1.00) and maximum ($10,000.00) limits
+           - Error Notification: Displays "INVALID TRANSACTION AMOUNT" message (ERR-MSG-07)
+           - Corrective Action: Sets VAL-AMOUNT-VALID to 'N', prevents transaction processing
+
+        6. Daily/Monthly Limit Exceeded:
+           - Error Detection: Calculates cumulative daily and monthly totals from transaction history
+           - Error Notification: Displays "AMOUNT EXCEEDS DAILY LIMIT" or "AMOUNT EXCEEDS MONTHLY LIMIT" messages
+           - Corrective Action: Sets VAL-WITHIN-LIMITS to 'N', prevents transaction processing
+
+        7. File Access Errors:
+           - Error Detection: Monitors file status codes for all file operations
+           - Error Notification: Logs detailed error information to ERROR-LOG file
+           - Corrective Action: For critical files, terminates program with return code 16; for non-critical errors, continues processing
+        ]]>
+    </InputDataErrorsHandling>
+    <OutputErrorsHandling>
+        <![CDATA[
+        The program handles output generation errors through systematic error detection and logging:
+
+        1. Account Update Errors:
+           - Error Detection: Monitors ACCOUNT-STATUS after REWRITE operations
+           - Error Notification: Displays "ERROR UPDATING FROM ACCOUNT" or "ERROR UPDATING TO ACCOUNT" messages
+           - Corrective Action: Logs error details to ERROR-LOG file, increments error counter, continues processing
+
+        2. Transaction Record Creation Errors:
+           - Error Detection: Monitors TRANSACTION-STATUS after WRITE operations
+           - Error Notification: Displays "ERROR WRITING TRANSACTION RECORD" message
+           - Corrective Action: Logs error to ERROR-LOG file, increments error counter, transaction marked as failed
+
+        3. Error Log Writing Issues:
+           - Error Detection: Monitors ERROR-STATUS during error log operations
+           - Error Notification: Sets return code to 16 for critical error log failures
+           - Corrective Action: Terminates program if error log cannot be written
+
+        4. File Closing Errors:
+           - Error Detection: Implicit monitoring during CLOSE operations
+           - Error Notification: No specific error messages for close operations
+           - Corrective Action: Continues with cleanup process regardless of close status
+
+        5. Error Logging Mechanism:
+           - LOG-ERROR paragraph creates comprehensive error records
+           - Increments WS-ERROR-COUNT for statistical tracking
+           - Concatenates current date and time for error timestamps
+           - Populates error details with specific file status information
+           - Uses EVALUATE statement to identify specific file causing error
+
+        6. Error Recovery Strategy:
+           - Non-critical errors allow continued processing
+           - Critical file errors terminate program immediately
+           - Error statistics maintained for summary reporting
+           - All errors logged with sufficient detail for troubleshooting
+        ]]>
+    </OutputErrorsHandling>
+</ErrorHandling>
+
+
+
+
+
+</TheInputAndOutputProcessing>
+
+
+
+<IntegrationInformation>
+
+<IntegrationOverview>
+    <![CDATA[
+    No CICS, IMS transaction system, MQ or 3rd party integration systems are found in the TRANPROC.cbl program. The program operates as a standalone batch transaction processing system that interacts only with local indexed and sequential files for banking transaction processing.
+    ]]>
+    <PurposeOfIntegration>
+        <![CDATA[
+        N/A
+        ]]>
+    </PurposeOfIntegration>
+    <IntegrationInteractions>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationInteractions>
+</IntegrationOverview>
+<IntegrationType>
+    <![CDATA[
+    N/A
+    ]]>
+</IntegrationType>
+<InteractedExternalSystems>
+    <![CDATA[
+    N/A
+    ]]>
+</InteractedExternalSystems>
+<ExternalSystemIntegration>
+    <SystemType>
+        <![CDATA[
+        N/A
+        ]]>
+    </SystemType>
+    <TechStack>
+        <![CDATA[
+        N/A
+        ]]>
+    </TechStack>
+    <IntegrationRoleOfExternalSystem>
+        <![CDATA[
+        N/A
+        ]]>
+    </IntegrationRoleOfExternalSystem>
+</ExternalSystemIntegration>
+<ExternalSystemDataFlow>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemDataFlow>
+<ExternalSystemInterface>
+    <![CDATA[
+    N/A
+    ]]>
+</ExternalSystemInterface>
+
+
+
+
+
+</IntegrationInformation>
+
+
+
+<ScreenDocumentation>
+
+This program does not have any screen.
+
+</ScreenDocumentation>
+
+
+
+<ProgramsCalled>
+
+<ApplicationPrograms>
+N/A
+</ApplicationPrograms>
+<SystemPrograms>
+N/A
+</SystemPrograms>
+<MissingPrograms>
+N/A
+</MissingPrograms>
+
+</ProgramsCalled>
+
+</Documentation>

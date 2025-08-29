@@ -1,0 +1,15 @@
+{
+  "name": "CUSTOMER.cpy",
+  "relPath": "cobol/copybooks/CUSTOMER.cpy",
+  "nbLines": 43,
+  "language": "FRAGMENT",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "status": "IGNORED",
+    "outputs": [],
+    "tags": [
+      "FRAGMENT"
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+Module Intcalc (entry: mainProgram)
+Source: ""
+ProgramId: "INTCALC"
+
+
+Process mainProgram()
+  comment("PROGRAM-ID.INTCALC.", true)
+  callProcess initialization()
+  callProcess processInterest()
+  callProcess cleanup()
+  ExecutionController::stopRunUnit()
+
+Process initialization()
+  WS-CURRENT-DATE = DateHelper::getFormattedDate("yyyyMMddHHmmssSSZZZ")
+  callProcess openFiles()
+  LoggerUtils::info("INTEREST CALCULATION SYSTEM STARTED")
+
+Process openFiles()
+  SequentialFile::open("I-O", "ACCOUNT-FILE")
+  if ((ACCOUNT-STATUS != "00")) {
+    LoggerUtils::info("ERROR OPENING ACCOUNT FILE")
+    WS-RETURN-CODE = 16
+    ExecutionController::stopRunUnit()
+  }
+
+Process processInterest()
+  LoggerUtils::info("PROCESSING INTEREST CALCULATIONS")
+  LoggerUtils::info("DATE: ", WS-CURRENT-DATE)
+  callProcess readAllAccounts()
+  callProcess displaySummary()
+
+Process readAllAccounts()
+  FILE-ACCOUNT-RECORD = #LOW_VALUE
+  LoggerUtils::info("STARTING TO READ ACCOUNTS")
+  while ((ACCOUNT-STATUS == "00")) {
+    SequentialFile::read("ACCOUNT-FILE")
+    if (SequentialFile::atEnd("ACCOUNT-FILE")) {
+      LoggerUtils::info("REACHED END OF FILE")
+      breakLoop
+    } else {
+      LoggerUtils::info("READING ACCOUNT RECORD")
+      callProcess processAccountInterest()
+    }
+  }
+
+Process processAccountInterest()
+  TEMP-ACCOUNT-RECORD = FILE-ACCOUNT-RECORD
+  LoggerUtils::info("ACCOUNT TYPE: ", TEMP-ACCT-TYPE)
+  LoggerUtils::info("ACCOUNT STATUS: ", TEMP-ACCT-STATUS)
+  LoggerUtils::info("ACCOUNT BALANCE: ", TEMP-ACCT-CURRENT-BALANCE)
+  callProcess validateAccountForInterest()
+  if ((((VAL-ACCOUNT-ACTIVE == "Y") && (VAL-BALANCE-ELIGIBLE == "Y")) && (VAL-ACCOUNT-TYPE == "Y"))) {
+    callProcess calculateInterest()
+    WS-SUCCESS-COUNT = (WS-SUCCESS-COUNT + 1)
+  } else {
+    WS-ERROR-COUNT = (WS-ERROR-COUNT + 1)
+  }
+  WS-TOTAL-ACCOUNTS = (WS-TOTAL-ACCOUNTS + 1)
+
+Process validateAccountForInterest()
+  callProcess validateAccountStatus()
+  callProcess validateBalanceEligibility()
+  callProcess validateAccountType()
+
+Process validateAccountStatus()
+  if ((TEMP-ACCT-STATUS == "O")) {
+    VAL-ACCOUNT-ACTIVE = "Y"
+  } else {
+    VAL-ACCOUNT-ACTIVE = "N"
+  }
+
+Process validateBalanceEligibility()
+  CONVERTED-BALANCE = (TEMP-ACCT-CURRENT-BALANCE / 100)
+  if ((CONVERTED-BALANCE > 0)) {
+    VAL-BALANCE-ELIGIBLE = "Y"
+  } else {
+    VAL-BALANCE-ELIGIBLE = "N"
+  }
+
+Process validateAccountType()
+  multif (((TEMP-ACCT-TYPE == "SV") || (TEMP-ACCT-TYPE == "IN"))) {
+    VAL-ACCOUNT-TYPE = "Y"
+  } else {
+    VAL-ACCOUNT-TYPE = "N"
+  }
+
+Process calculateInterest()
+  CP-INTEREST-AMOUNT = ((CONVERTED-BALANCE * (CP-INTEREST-RATE / 100)) * (CP-DAYS-SINCE-LAST-INT / CP-DAYS-IN-YEAR))
+  if ((CP-INTEREST-AMOUNT < CP-MINIMUM-INTEREST)) {
+    CP-INTEREST-AMOUNT = 0
+  }
+  WS-TOTAL-INTEREST = (WS-TOTAL-INTEREST + CP-INTEREST-AMOUNT)
+
+Process displaySummary()
+  LoggerUtils::info(" ")
+  LoggerUtils::info("PROCESSING SUMMARY")
+  LoggerUtils::info("=================")
+  LoggerUtils::info("TOTAL ACCOUNTS PROCESSED: ", WS-TOTAL-ACCOUNTS)
+  LoggerUtils::info("SUCCESSFUL CALCULATIONS: ", WS-SUCCESS-COUNT)
+  LoggerUtils::info("ERRORS ENCOUNTERED: ", WS-ERROR-COUNT)
+  LoggerUtils::info("TOTAL INTEREST CALCULATED: ", WS-TOTAL-INTEREST)
+
+Process cleanup()
+  callProcess closeFiles()
+  LoggerUtils::info("PROCESSING COMPLETED")
+
+Process closeFiles()
+  SequentialFile::close("ACCOUNT-FILE")

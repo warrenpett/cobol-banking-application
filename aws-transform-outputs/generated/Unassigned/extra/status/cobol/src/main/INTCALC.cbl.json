@@ -1,0 +1,19 @@
+{
+  "name": "INTCALC.cbl",
+  "relPath": "cobol/src/main/INTCALC.cbl",
+  "nbLines": 169,
+  "language": "COBOL",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "startDate": "2025-08-26 19:52:12.812",
+    "endDate": "2025-08-26 19:52:14.496",
+    "status": "SUCCESS",
+    "outputs": [
+      "cobol/dsl/cobol/src/main/INTCALC.cbl.ds",
+      "cobol/dsl/cobol/src/main/INTCALC.cbl.prepro",
+      "cobol/dsl/cobol/src/main/INTCALC.cbl.stm"
+    ],
+    "tags": []
+  }
+}

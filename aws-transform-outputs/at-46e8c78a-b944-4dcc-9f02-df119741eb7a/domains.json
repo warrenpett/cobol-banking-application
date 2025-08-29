@@ -1,0 +1,18 @@
+[
+  {
+    "domain_name": "Disconnected",
+    "depends_on": []
+  },
+  {
+    "domain_name": "Unassigned",
+    "depends_on": []
+  },
+  {
+    "domain_name": "data",
+    "depends_on": []
+  },
+  {
+    "domain_name": "source_code",
+    "depends_on": []
+  }
+]

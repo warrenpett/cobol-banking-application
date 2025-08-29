@@ -1,0 +1,42 @@
+{
+  "name": "INTCALC.cbl",
+  "relPath": "cobol/src/main/INTCALC.cbl",
+  "nbLines": 169,
+  "language": "COBOL",
+  "transform": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "startDate": "2025-08-26 19:52:12.812",
+    "endDate": "2025-08-26 19:52:14.496",
+    "status": "SUCCESS",
+    "outputs": [
+      "cobol/dsl/cobol/src/main/INTCALC.cbl.ds",
+      "cobol/dsl/cobol/src/main/INTCALC.cbl.prepro",
+      "cobol/dsl/cobol/src/main/INTCALC.cbl.stm"
+    ],
+    "tags": []
+  },
+  "generate": {
+    "bluageUtilsFails": [],
+    "issues": [],
+    "patches": [],
+    "startDate": "2025-08-26 19:52:50.405",
+    "endDate": "2025-08-26 19:52:53.107",
+    "status": "SUCCESS",
+    "outputs": [
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/context/IntcalcConfiguration.java",
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/context/IntcalcContext.java",
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/model/AccountFile.java",
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/model/CalculationParameters.java",
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/model/ConvertedBalance.java",
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/model/FileStatusFields.java",
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/model/TemporaryStorage.java",
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/model/ValidationFlags.java",
+      "app_unassigned-pom/app_unassigned-entities/src/main/java/com/company/app_unassigned/intcalc/business/model/WorkingVariables.java",
+      "app_unassigned-pom/app_unassigned-service/src/main/java/com/company/app_unassigned/intcalc/service/IntcalcProcess.java",
+      "app_unassigned-pom/app_unassigned-service/src/main/java/com/company/app_unassigned/intcalc/service/impl/IntcalcProcessImpl.java",
+      "app_unassigned-pom/app_unassigned-service/src/main/java/com/company/app_unassigned/program/Intcalc.java"
+    ],
+    "tags": []
+  }
+}
